@@ -1,0 +1,10 @@
+Aimwright is an independent project inspired by Superpowers:
+https://github.com/obra/superpowers
+
+Superpowers was created by Jesse Vincent and contributors at Prime Radiant.
+Its work on deliberate brainstorming, systematic debugging, test-driven
+development, code review, and evidence before completion established many of
+the engineering goals that Aimwright explores for newer autonomous models.
+
+Aimwright is not affiliated with or endorsed by the Superpowers project.
+No Superpowers source files are bundled unless a file explicitly says so.

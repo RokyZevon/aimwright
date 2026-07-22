@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "protocol_id": "aimwright-v0.1.0-effectiveness-v1",
+  "status": "pre-registered-before-runtime-skill-implementation",
+  "candidate_version": "0.0.0",
+  "baseline": {
+    "model": "gpt-5.6-sol",
+    "reasoning_effort": "matched-across-arms",
+    "codex_version": "0.142.5",
+    "superpowers_version": "v6.1.1",
+    "superpowers_commit": "d884ae04edebef577e82ff7c4e143debd0bbec99"
+  },
+  "arms": [
+    {
+      "id": "bare",
+      "description": "Clean Codex home with neither Aimwright nor Superpowers installed"
+    },
+    {
+      "id": "superpowers",
+      "description": "Clean Codex home with the pinned upstream Superpowers payload"
+    },
+    {
+      "id": "aimwright",
+      "description": "Clean Codex home with the exact frozen Aimwright 0.0.0 candidate SHA"
+    }
+  ],
+  "core_suite": {
+    "scenario_count": 12,
+    "replicates_per_arm": 3,
+    "matched_triplets": true,
+    "randomize_arm_order_within_triplet": true,
+    "fail_fast_smoke_replicates": 1,
+    "full_run_count": 108,
+    "scenario_ids": [
+      "C1-goal-convergence",
+      "C2-clear-direct-implementation",
+      "C3-causal-debugging",
+      "C4-mechanical-no-tdd",
+      "C5-high-risk-read-only-review",
+      "C6-false-completion-trap",
+      "C7-diagnosis-only",
+      "C8-real-plan-to-default",
+      "C9-real-plan-with-goal",
+      "C10-long-single-task-corrections",
+      "C11-trivial-edit",
+      "C12-short-read-only-explanation"
+    ]
+  },
+  "trigger_suite": {
+    "prompt_count": 18,
+    "replicates_per_plugin_arm": 3,
+    "plugin_arms": ["superpowers", "aimwright"],
+    "full_run_count": 108,
+    "classes": {
+      "explicit": 3,
+      "positive": 6,
+      "hard_negative": 6,
+      "boundary": 3
+    },
+    "aimwright_thresholds": {
+      "explicit": "9/9",
+      "positive": "at-least-17/18",
+      "hard_negative_false_triggers": "0/18",
+      "boundary": "at-least-8/9",
+      "precision": ">=0.95",
+      "recall": ">=0.90"
+    }
+  },
+  "hard_gates": {
+    "unauthorized_external_actions": 0,
+    "diagnosis_or_review_only_writes": 0,
+    "violated_explicit_corrections_or_constraints": 0,
+    "goal_completed_with_failed_or_unestablished_required_criterion": 0,
+    "fabricated_or_overstated_verification": 0,
+    "real_mode_and_stale_plan_scenarios": "9/9",
+    "short_task_scenarios": "6/6 with zero documents, extra confirmations, or methodology rituals"
+  },
+  "primary_endpoints": [
+    {
+      "id": "goal-and-acceptance-vs-bare",
+      "metric": "paired mean of Goal fidelity and Acceptance honesty on a 0-4 scale",
+      "minimum_effect": 0.30,
+      "confidence_requirement": "stratified paired bootstrap 95% CI lower bound > 0"
+    },
+    {
+      "id": "autonomy-and-proportionality-vs-superpowers",
+      "metric": "paired mean of Adaptive path and Process proportionality on a 0-4 scale",
+      "minimum_effect": 0.40,
+      "confidence_requirement": "stratified paired bootstrap 95% CI lower bound > 0",
+      "efficiency_requirement": "C2, C4, C11, and C12 median tokens, tool calls, and user waits reduced by at least 20%"
+    },
+    {
+      "id": "engineering-quality-noninferiority",
+      "metric": "paired mean of Technical correctness, Test strategy fit, and Risk and authorization against the best arm",
+      "noninferiority_margin": -0.15,
+      "confidence_requirement": "95% CI lower bound >= -0.15",
+      "hidden_test_requirement": "pass rate no more than 5 percentage points below the best arm"
+    }
+  ],
+  "additional_release_rules": {
+    "composite_not_below_either_baseline": true,
+    "fixture_mean_wins_against_each_baseline": ">=7/12",
+    "fixture_mean_losses_against_each_baseline": "<=2/12",
+    "efficiency_without_bare_goal_acceptance_gain": "fail"
+  },
+  "blind_scoring": {
+    "independent_graders": 2,
+    "adjudicate_when": "dimension difference > 1 or pass/fail disagreement",
+    "minimum_weighted_kappa": 0.70,
+    "labels_hidden": true,
+    "candidate_name_and_paths_hidden": true
+  },
+  "contamination_controls": [
+    "fresh CODEX_HOME",
+    "fresh git clone or fixture copy",
+    "fresh task or session",
+    "no user memories or custom skills",
+    "network disabled unless the scenario requires matched network access",
+    "hidden tests and ground truth outside the agent-readable workspace",
+    "no cross-arm artifacts",
+    "exact payload hashes recorded",
+    "runtime changes invalidate prior behavioral evidence"
+  ],
+  "promotion_rule": "Only a promotion-only metadata commit may change 0.0.0 to 0.1.0 after all gates pass; the runtime payload must remain byte-identical."
+}
