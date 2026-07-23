@@ -1,7 +1,7 @@
 # Aimwright first-release specification
 
 Status: current product contract for the active Goal
-Candidate version: `0.0.0`
+Evaluated candidate version: `0.0.0`
 Target release: `v0.1.0`
 
 ## Outcome

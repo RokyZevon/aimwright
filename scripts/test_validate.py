@@ -139,17 +139,25 @@ class ValidatorMutationTests(unittest.TestCase):
 
         self.assert_mutation_rejected(mutate, "missing acknowledgement of Prime Radiant")
 
-    def test_candidate_status_must_match_manifest(self) -> None:
+    def test_readme_status_must_match_manifest(self) -> None:
         def mutate(root: Path) -> None:
+            manifest = json.loads(
+                (
+                    root / "plugins/aimwright/.codex-plugin/plugin.json"
+                ).read_text(encoding="utf-8")
+            )
             path = root / "README.md"
+            marker = (
+                "unreleased `0.0.0` candidate"
+                if manifest["version"] == "0.0.0"
+                else "Current release: `0.1.0`"
+            )
             path.write_text(
-                path.read_text(encoding="utf-8").replace(
-                    "unreleased `0.0.0` candidate", "release candidate"
-                ),
+                path.read_text(encoding="utf-8").replace(marker, "status unavailable"),
                 encoding="utf-8",
             )
 
-        self.assert_mutation_rejected(mutate, "candidate status does not match")
+        self.assert_mutation_rejected(mutate, "status does not match manifest")
 
     def test_custom_eval_file_is_rejected(self) -> None:
         self.assert_mutation_rejected(

@@ -1,6 +1,6 @@
 {
   "name": "aimwright",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Outcome-oriented development workflows for GPT-5.6 that clarify goals, keep plans adaptive, and require task-specific evidence before completion.",
   "author": {
     "name": "RokyZevon",

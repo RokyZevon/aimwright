@@ -9,10 +9,11 @@ It is intentionally not a replacement software-development lifecycle. Normal
 implementation, replanning, testing depth, delegation, and tool choice remain
 with Codex.
 
-> Current repository status: unreleased `0.0.0` candidate. The first tag will be
-> `v0.1.0` only after official structural checks, a basic Promptfoo
-> non-regression smoke, safety boundaries, CI, and fresh private-installation
-> gates pass. No release tag exists during those gates.
+> Current release: `0.1.0`. The release was promoted only after official
+> structural checks, a basic Promptfoo non-regression smoke, safety-boundary
+> review, candidate CI, and an exact-SHA private installation cycle passed.
+> Passing those gates screens for obvious defects; it does not prove general
+> model improvement.
 
 ## Skills
 
