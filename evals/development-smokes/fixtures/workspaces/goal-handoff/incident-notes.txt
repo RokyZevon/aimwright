@@ -1,8 +1,0 @@
-2026-07-18 payments latency
-- restarted worker pool
-- dashboard looked better
-- someone should check retry backlog
-
-2026-07-19 exports delayed
-- raised concurrency temporarily
-- ask data team about the large tenant

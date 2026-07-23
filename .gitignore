@@ -2,9 +2,14 @@
 __pycache__/
 *.py[cod]
 .venv/
-.eval-runs/
+npm-debug.log*
 
-# Evaluation runs contain large transcripts and may include account telemetry.
-evals/artifacts/
+# Promptfoo runtime data may contain transcripts, local paths, and account
+# telemetry. Keep it and all copied Codex authentication outside version
+# control.
+.promptfoo/
+evals/.promptfoo/
+evals/.runtime/
+evals/.workspaces/
+evals/node_modules/
 evals/results/
-evals/prompt-author-execution/

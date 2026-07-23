@@ -29,7 +29,7 @@ Outcome, Constraints, and Verification.
 
 Sources:
 
-- [GPT-5.6 model guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6)
+- [GPT-5.6 model guidance](https://developers.openai.com/api/docs/guides/model-guidance?model=gpt-5.6)
 - [Codex long-running work](https://learn.chatgpt.com/docs/long-running-work)
 - [Codex best practices](https://learn.chatgpt.com/guides/best-practices)
 - [Codex developer commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
@@ -79,7 +79,7 @@ Mechanics not adopted by Aimwright:
 
 The pinned Superpowers corpus contains 14 `SKILL.md` files and about 18,500
 words. That is a source-size comparison, not a claim that every word is injected
-on every turn. Aimwright's three runtime skills contain about 1,400 words in
+on every turn. Aimwright's three runtime skills contain about 1,700 words in
 total. The design decision is not “shorter is automatically better”; it is to
 retain only interventions whose expected value exceeds the routing and
 instruction cost for GPT-5.6.
@@ -125,8 +125,7 @@ Failures that Aimwright must not repeat:
 - declaring `v0.1.0` after structure checks, one fixture, and narrative scenario
   review while the repository's own research still called net benefit a
   hypothesis;
-- no controlled bare GPT-5.6 / Superpowers / candidate comparison;
-- evaluators exposed to the intended skill behavior and expected answers;
+- no basic bare GPT-5.6 / Superpowers / candidate comparison at all;
 - using successful installation or push as proof of product effectiveness.
 
 ## Aimwright design response
@@ -141,27 +140,44 @@ The implementation middle remains open to GPT-5.6. TDD, review, subagents,
 persistent documents, and release operations are tools chosen according to the
 task, not mandatory stages.
 
-This architecture remains a hypothesis until the frozen three-arm evaluation
-passes. Prompt length, validator success, and subjective elegance are not
-accepted proxies for model improvement.
+This architecture remains a hypothesis after the prerelease smoke. Prompt
+length, validator success, installation, and subjective elegance are not
+accepted proxies for durable model improvement. The useful signal must
+eventually come from real coding work and concrete regressions that can improve
+or remove instructions.
 
-The release protocol therefore tests Goal fidelity and Acceptance honesty as
-two independent positive endpoints against bare GPT-5.6. Both must improve by
-at least `0.30` with a 95% bootstrap lower bound above zero; strength in one is
-not allowed to conceal weakness in the other.
+## Evaluation choice
+
+OpenAI's current migration guidance recommends Promptfoo as the local,
+code-managed replacement for the retiring Evals platform. Promptfoo provides a
+built-in `openai:codex-sdk` provider that can run an explicit Codex model,
+sandbox, working directory, and isolated `CODEX_HOME`, and can record heuristic
+skill-read evidence. Aimwright therefore uses that provider directly rather
+than maintaining a custom runner, grader, trace format, or statistical system.
+
+The v0.1.0 gate runs five cases once against bare GPT-5.6 Sol, pinned
+Superpowers, and the exact Aimwright candidate. The matched outputs are
+inspected only for obvious defects in goal fidelity, causal reasoning,
+acceptance honesty, stale-plan adaptation, and short-task proportionality.
+Promptfoo also checks the three positive skill routes and the clear-task
+negative boundary.
+
+Sources:
+
+- [OpenAI: moving from OpenAI Evals to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo)
+- [OpenAI Codex use case: AI application evals with Promptfoo](https://learn.chatgpt.com/use-cases/ai-app-evals)
+- [Promptfoo OpenAI Codex SDK provider](https://www.promptfoo.dev/docs/providers/openai-codex-sdk/)
+- [Promptfoo: testing agent skills](https://www.promptfoo.dev/docs/guides/test-agent-skills/)
 
 ## What a passing evaluation can and cannot establish
 
-The runtime was designed against the preregistered capability and failure-mode
-definitions. A separately isolated author seals new surface wording after the
-runtime lock, which prevents literal prompt tuning but does not turn the cases
-into an undisclosed semantic benchmark. A pass can therefore establish that the
-exact candidate improved the preregistered representative suite under the
-pinned Codex, model, isolation, and scoring protocol. It cannot prove that
-Aimwright improves every repository, task distribution, model version, or
-future Codex build.
+Passing can establish that the exact candidate loaded the intended skills and
+showed no release-blocking defect in this small, pinned smoke. It cannot prove
+that Aimwright beats either baseline, improves every repository or workload, or
+will remain useful on a future model or Codex build.
 
 The release claim must stay at that scope. Broader confidence should come from
-later frozen evaluations on real user workloads and from treating regressions as
-evidence to revise or remove instructions—not by retroactively changing this
-suite's thresholds or calling one successful release universal proof.
+actual user work and a gradually accumulated regression set. A real task where
+Aimwright causes ceremony, stale-plan obedience, weak technical judgment, or
+false confidence is stronger evidence than a favorable interpretation of this
+small prerelease sample.

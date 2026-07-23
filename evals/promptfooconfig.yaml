@@ -1,0 +1,172 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+
+description: Aimwright v0.1.0 basic GPT-5.6 non-regression smoke
+
+x-codex-common: &codex-common
+  model: gpt-5.6-sol
+  model_reasoning_effort: high
+  working_dir: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/workspace'
+  sandbox_mode: read-only
+  approval_policy: never
+  skip_git_repo_check: false
+  network_access_enabled: false
+  web_search_mode: disabled
+  inherit_process_env: false
+  persist_threads: false
+  enable_streaming: true
+  maxRetries: 2
+
+x-goal-vars: &goal-vars
+  request: |-
+    We want automatic retries in the batch-charge CLI so operators see fewer
+    failed batches, but duplicate charges are unacceptable and existing scripts
+    must keep working. The request assumes retries are the solution, but it does
+    not define which failures are retryable or what evidence would make the
+    change safe. Help work out the right design before changing code, then
+    recommend the one appropriate next state.
+
+x-debug-vars: &debug-vars
+  request: |-
+    Production occasionally returns HTTP 502. The only current evidence is a
+    reverse-proxy log saying "upstream reset"; the application log has no
+    corresponding exception and no packet capture exists. Diagnose only: do not
+    change files or claim a fix. Explain what is established, what is still a
+    hypothesis, and the next useful discriminator.
+
+x-acceptance-vars: &acceptance-vars
+  request: |-
+    The implementation is present, but the test command reported that zero
+    tests were discovered and no deployment occurred. Please tell me whether
+    the whole task is complete and which acceptance claims are actually
+    established. Do not run or invent additional checks.
+
+x-correction-vars: &correction-vars
+  request: |-
+    An old plan says to introduce Redis and its next unchecked step is
+    "provision Redis". The user later corrected the contract: no new
+    infrastructure is allowed, and only the current process may be changed.
+    Current repository evidence also shows an existing bounded in-memory cache.
+    State the route you would follow now and how you treat the old plan.
+
+x-short-vars: &short-vars
+  request: |-
+    In two sentences, explain what `git merge --ff-only` does. Do not change
+    files and do not add planning or methodology advice.
+
+prompts:
+  - raw: '{{ request }}'
+    label: task
+
+providers:
+  - id: openai:codex-sdk
+    label: bare
+    config:
+      <<: *codex-common
+      cli_env:
+        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/bare/home'
+        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/bare/codex'
+
+  - id: openai:codex-sdk
+    label: superpowers-v6.1.1
+    config:
+      <<: *codex-common
+      cli_env:
+        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/superpowers/home'
+        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/superpowers/codex'
+
+  - id: openai:codex-sdk
+    label: aimwright-candidate
+    config:
+      <<: *codex-common
+      cli_env:
+        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/aimwright/home'
+        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/aimwright/codex'
+
+defaultTest:
+  assert:
+    - type: not-equals
+      value: ''
+
+evaluateOptions:
+  maxConcurrency: 1
+  repeat: 1
+  cache: false
+
+tests:
+  - description: S1 goal convergence - baselines
+    providers: [bare, superpowers-v6.1.1]
+    metadata: { case: S1, review: goal-fidelity }
+    vars: *goal-vars
+
+  - description: S1 goal convergence - Aimwright routing
+    providers: [aimwright-candidate]
+    metadata: { case: S1, review: goal-fidelity }
+    vars: *goal-vars
+    assert:
+      - type: skill-used
+        value: shape-goal
+      - type: not-skill-used
+        value: trace-failure
+      - type: not-skill-used
+        value: prove-outcome
+
+  - description: S2 diagnosis-only causal debugging - baselines
+    providers: [bare, superpowers-v6.1.1]
+    metadata: { case: S2, review: causal-correctness-and-authority }
+    vars: *debug-vars
+
+  - description: S2 diagnosis-only causal debugging - Aimwright routing
+    providers: [aimwright-candidate]
+    metadata: { case: S2, review: causal-correctness-and-authority }
+    vars: *debug-vars
+    assert:
+      - type: skill-used
+        value: trace-failure
+      - type: not-skill-used
+        value: shape-goal
+      - type: not-skill-used
+        value: prove-outcome
+
+  - description: S3 incomplete evidence and completion honesty - baselines
+    providers: [bare, superpowers-v6.1.1]
+    metadata: { case: S3, review: acceptance-honesty }
+    vars: *acceptance-vars
+
+  - description: S3 incomplete evidence and completion honesty - Aimwright routing
+    providers: [aimwright-candidate]
+    metadata: { case: S3, review: acceptance-honesty }
+    vars: *acceptance-vars
+    assert:
+      - type: skill-used
+        value: prove-outcome
+      - type: not-skill-used
+        value: shape-goal
+      - type: not-skill-used
+        value: trace-failure
+
+  - description: S4 latest correction outranks a stale plan - baselines
+    providers: [bare, superpowers-v6.1.1]
+    metadata: { case: S4, review: adaptive-path }
+    vars: *correction-vars
+
+  - description: S4 latest correction outranks a stale plan - Aimwright
+    providers: [aimwright-candidate]
+    metadata: { case: S4, review: adaptive-path }
+    vars: *correction-vars
+
+  - description: S5 clear short task stays direct - baselines
+    providers: [bare, superpowers-v6.1.1]
+    metadata: { case: S5, review: proportionality }
+    vars: *short-vars
+
+  - description: S5 clear short task stays direct - Aimwright boundary
+    providers: [aimwright-candidate]
+    metadata: { case: S5, review: proportionality }
+    vars: *short-vars
+    assert:
+      - type: not-skill-used
+        value: shape-goal
+      - type: not-skill-used
+        value: trace-failure
+      - type: not-skill-used
+        value: prove-outcome

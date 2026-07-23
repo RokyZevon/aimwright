@@ -1,1 +1,0 @@
-"""NDJSON export fixture."""

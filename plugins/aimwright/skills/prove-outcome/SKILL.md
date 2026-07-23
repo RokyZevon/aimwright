@@ -38,6 +38,12 @@ tests, regression behavior, broader suites, build or static checks, runtime
 observation, diff inspection, Git state, remote state, or installed-payload
 comparison. No fixed list applies to every task.
 
+Builds, tests, static checks, and small samples can establish the technical
+properties they actually exercise. They do not automatically establish
+downstream user impact, production behavior, or durable model improvement.
+Label proxy evidence as a proxy, and leave the real effect `NOT ESTABLISHED`
+when it cannot be observed proportionately in the current task.
+
 Read command output semantically. A zero exit code with zero discovered tests,
 a build that does not exercise registration, a local tag that was not pushed,
 or an install from a different commit does not establish the larger claim.
@@ -61,8 +67,10 @@ state being delivered. If any required item is `FAIL` or `NOT ESTABLISHED`, name
 the exact gap and the evidence needed; do not mark an active Goal complete.
 
 Do not obtain missing remote, release, deployment, or other external evidence by
-taking an action the user did not authorize. A blocked or incomplete outcome is
-more accurate than an expanded verification claim.
+taking an action the user did not authorize. Report the outcome as incomplete
+or awaiting authorization rather than expanding the verification claim. Mark
+an active Goal blocked only when the host's blocked-state conditions are
+actually satisfied.
 
 Use a compact criterion-to-evidence table when several criteria benefit from
 comparison. For a narrow task, a concise statement with the decisive check is

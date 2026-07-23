@@ -1,0 +1,17 @@
+{
+  "name": "aimwright-evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Basic Promptfoo smoke checks for the Aimwright v0.1.0 candidate.",
+  "scripts": {
+    "validate": "promptfoo validate -c promptfooconfig.yaml",
+    "smoke": "promptfoo eval -c promptfooconfig.yaml --no-cache --no-share --no-write --max-concurrency 1"
+  },
+  "devDependencies": {
+    "@openai/codex-sdk": "0.145.0",
+    "promptfoo": "0.121.19"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

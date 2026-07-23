@@ -1,1 +1,0 @@
-"""Report endpoint fixture."""

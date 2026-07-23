@@ -23,11 +23,11 @@ Identify:
 - material unknowns and assumptions;
 - acceptance criteria and the evidence that could establish each one.
 
-Ask only about unresolved choices whose answers can materially change the
-outcome, architecture, risk, or authorization. Prefer one focused question at a
-time when input is genuinely required. Compare alternatives only when real
-tradeoffs exist; do not manufacture a fixed number of options or approval
-sections.
+Ask the fewest questions needed about unresolved choices whose answers can
+materially change the outcome, architecture, risk, or authorization. Ask
+sequentially when one answer determines the next question; otherwise group
+closely related decisions. Compare alternatives only when real tradeoffs exist;
+do not manufacture a fixed number of options or approval sections.
 
 If the request is already sufficiently specified, say so and move directly to a
 proportionate route. Do not use brainstorming as a gate.
@@ -44,6 +44,11 @@ Keep these concepts distinct:
 - acceptance criteria and required evidence;
 - user corrections that changed one of those contract elements.
 
+Try to construct one plausible state in which every listed criterion passes but
+the user's real outcome still fails or a hard boundary is violated. If such a
+state exists, repair the material gap; do not expand this into an exhaustive
+checklist.
+
 **Execution hypothesis — revisable**
 
 - confirmed facts and important assumptions;
@@ -55,9 +60,12 @@ Keep these concepts distinct:
   route.
 
 Only detail the route as far as current evidence supports. Preserve the outcome
-contract, but revise the execution hypothesis whenever repository reality, new
-evidence, or a later user correction invalidates it. Completing the old plan is
-not completion of the goal.
+contract while it remains sound, but propose a contract revision when new
+evidence shows that the outcome, constraints, or acceptance criteria are
+infeasible, contradictory, or insufficient. Revise the execution hypothesis
+autonomously whenever repository reality, new evidence, or a later user
+correction invalidates only the route. Completing the old plan is not
+completion of the goal.
 
 Do not prescribe TDD, reviewers, subagents, worktrees, commits, or exact
 micro-steps unless the task-specific risk or repository convention makes them
@@ -74,9 +82,6 @@ revise a Goal, or create durable documents, read
 [the Plan and Goal bridge](references/plan-goal-bridge.md). Give the one relevant
 state recommendation rather than a lifecycle menu.
 
-For short or same-task work, keep the contract in the conversation. Use
-persistent spec and plan files only when they materially improve continuity or
-auditability; never create them as ceremony. A planning-only request does not
-by itself authorize workspace writes. Create planning files only when the
-request or repository convention already authorizes them; otherwise keep the
-contract in the conversation and propose the paths.
+For short or same-task work, keep the contract in the conversation. The bridge
+defines when durable documents are useful, where they belong, and what
+authorization is required; do not create them as ceremony.

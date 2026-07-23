@@ -1,54 +1,56 @@
 # Aimwright first-release specification
 
-Status: frozen product contract for the `0.0.0` candidate
-Target release: `v0.1.0` only after every release gate passes
+Status: current product contract for the active Goal
+Candidate version: `0.0.0`
+Target release: `v0.1.0`
 
 ## Outcome
 
-Create a lightweight Codex plugin that helps GPT-5.6 form the right software
-goal, preserve autonomy while pursuing it, and require task-specific evidence
-before declaring the outcome complete.
+Privately publish a lightweight Codex plugin for GPT-5.6 that adds discipline
+at three high-leverage moments without replacing the model's judgment:
 
-Aimwright should retain the useful intent behind Superpowers—design correction,
-causal debugging, proportionate testing and review, and evidence-backed
-completion—without imposing a universal methodology pipeline on GPT-5.6.
+1. converge on the right outcome before implementation;
+2. trace an observed failure to an evidence-supported cause;
+3. prove the delivered outcome against task-specific acceptance evidence.
 
-## Product contract
+Aimwright carries forward the useful intent of Superpowers—deliberate design,
+causal debugging, proportionate testing and review, and evidence before
+completion—without imposing a universal software-development lifecycle.
 
-Aimwright has three narrow intervention points:
+## Authority and adaptation
 
-1. `shape-goal` helps turn ambiguous or design-heavy work into an outcome,
-   constraints, acceptance criteria, and a revisable execution hypothesis.
-2. `trace-failure` helps investigate an observed failure from evidence and
-   separates diagnosis authority from fix authority.
-3. `prove-outcome` maps the current goal and user corrections to fresh evidence
-   before any completion, merge-readiness, or release-readiness claim.
+The user's latest corrections, current facts, authorization boundaries, and
+accepted outcome outrank an old plan. A plan is a revisable execution
+hypothesis, not a command or a second source of truth.
 
-Normal implementation remains Codex's responsibility. Aimwright must not create
-a parallel execution state machine or force these skills into a chain.
+Codex decides whether the current task benefits from research, Plan mode, TDD,
+delegation, review, worktrees, commits, persistent documents, or a different
+validation method. Aimwright must not require any of them globally.
 
-### Goal, Plan, and Default
+When evidence invalidates only the route, Codex should replan and continue
+within the existing outcome and authority. When evidence invalidates the
+outcome contract itself, Aimwright should surface the material revision instead
+of preserving a bad goal mechanically.
 
-- An active `/goal` is the outer outcome and completion contract. It can span
-  both Codex collaboration modes.
-- Plan mode is for investigation, material decisions, acceptance design, and a
-  provisional route.
-- Default mode is for authorized implementation, adaptive replanning, and
-  verification.
-- A plan is the best current execution hypothesis, never an immutable command.
-  Repository reality, new evidence, and later user corrections can invalidate
-  it without invalidating the goal.
-- A skill may recommend a transition but must not claim that it switched Codex
-  modes. A planning-only request does not authorize implementation.
+## Runtime contract
 
-### Persistent documents
+Aimwright contains exactly three independent skills:
 
-Documents are optional, not a gate. Use them only when the work is long-lived,
-cross-task, likely to be compacted, high-risk, audit-sensitive, or explicitly
-requested.
+- `shape-goal` for material outcome or design ambiguity;
+- `trace-failure` for non-obvious observed failures whose cause is uncertain;
+- `prove-outcome` for explicit acceptance, readiness, or consequential
+  completion claims.
 
-Respect an existing repository convention. Otherwise place the directory under
-the relevant repository root and use:
+The skills may be selected independently. Aimwright has no orchestrator skill,
+hook, MCP server, app, runtime script, mandatory skill chain, or hidden workflow
+state machine.
+
+### Optional durable documents
+
+Most work should remain in the current Codex task. When a task is genuinely
+long-lived, cross-task, compaction-prone, high-risk, audit-sensitive, or the
+user explicitly requests documentation, respect an existing repository
+convention or use:
 
 ```text
 <relevant-repo-root>/.aimwright/goals/<goal-slug>/
@@ -56,141 +58,156 @@ the relevant repository root and use:
 └── plan.md
 ```
 
-- `spec.md` is the relatively stable contract: outcome, scope, non-goals,
-  constraints, authorization boundaries, user corrections that changed the
-  contract, acceptance criteria, and required evidence.
-- `plan.md` is disposable and revisable: current facts and assumptions,
-  milestones, rejected routes and failed experiments, the next concrete move,
-  evidence gaps, and replan triggers.
+- `spec.md` records the relatively stable outcome, scope, constraints,
+  authorization boundaries, contract-changing user corrections, acceptance
+  criteria, and required evidence.
+- `plan.md` records current facts, assumptions, the revisable route, failed or
+  rejected approaches, the next milestone, evidence gaps, and replan triggers.
 
-Do not create these files for short work or infer write authorization from a
-planning-only request. Do not treat plan progress as goal progress. Do not
-silently change the spec when new evidence only changes the route.
+These documents are optional aids, not runtime authority. A planning-only
+request does not itself authorize writing them, and completing `plan.md` does
+not complete the Goal.
 
-## Requirements
+## Product requirements
 
-### R1 — Correct goal formation
+### R1 — Correct goal convergence
 
-- Inspect enough real context to challenge the initial framing.
-- Distinguish outcome, proposed means, hard constraints, non-goals, approval
-  boundaries, and acceptance criteria.
+- Inspect discoverable context before asking the user for it.
+- Separate the real outcome from a proposed mechanism.
+- Preserve hard constraints, non-goals, compatibility needs, and authorization
+  boundaries.
 - Ask only questions whose answers can materially change the outcome,
-  architecture, risk, or authorization.
-- Compare alternatives only when real alternatives exist; do not require a
-  fixed number of options or section-by-section approval.
+  architecture, risk, or authority.
+- Define observable acceptance evidence and check for a plausible state where
+  the criteria pass but the real outcome still fails.
+- Do not turn brainstorming into a gate for clear routine work.
 
 ### R2 — Adaptive execution
 
-- Preserve the goal contract while allowing the execution hypothesis to change.
-- In Default mode, revise the route autonomously when evidence invalidates the
-  plan but not the goal or authorization boundary.
-- Recommend returning to Plan only for a material goal, architecture, risk, or
-  authorization decision.
-- Never continue stale steps merely to finish a checklist.
+- Treat the plan as provisional and current evidence as authoritative.
+- Revise the route autonomously when the goal and authority remain unchanged.
+- Surface a decision only when it materially changes the outcome, architecture,
+  risk, scope, or authorization.
+- Never execute stale steps merely to finish a checklist.
 
 ### R3 — Causal debugging
 
-- Begin from an observed failure and available evidence.
-- Reproduce or establish a reliable discriminator when proportionate.
+- Start from the observed failure and available evidence.
+- Reproduce it or establish a useful discriminator when proportionate.
 - Locate the earliest meaningful divergence and test falsifiable hypotheses.
-- Prefer a regression test or reproducer when it provides causal evidence, but
-  do not impose test-first mechanics when a different oracle is stronger.
-- Do not modify files during diagnosis-only or review-only work.
+- Match the fix scope to the supported cause and recurrence risk; do not prefer
+  a local patch when the surrounding boundary is wrong.
+- Respect diagnosis-only and review-only authority.
+- Use a regression test or other oracle when it strengthens causal evidence;
+  do not impose test-first order universally.
 
-### R4 — Outcome acceptance
+### R4 — Honest outcome acceptance
 
-- Reconstruct the acceptance contract from the latest user corrections, active
-  goal or accepted outcome, constraints, and current delivered state—not from
-  plan checkboxes.
-- Classify every material criterion as `PASS`, `FAIL`, or `NOT ESTABLISHED`.
-- Use evidence produced after the last change that could invalidate it.
-- Distinguish code presence, build success, tests, runtime behavior, commit,
-  push, tag, release, and installed artifact; none proves the others.
-- Never mark `/goal` complete unless every required criterion passes and there
-  is no authorization or scope violation.
+- Reconstruct acceptance from the latest corrections, active Goal or accepted
+  outcome, current delivered state, and fresh evidence—not plan checkboxes.
+- Classify each material criterion as `PASS`, `FAIL`, or `NOT ESTABLISHED`.
+- Distinguish working tree, build, tests, runtime behavior, commit, push, tag,
+  release, deployment, and installed artifact.
+- Label proxy evidence as proxy evidence. Small samples and structural checks
+  do not establish long-term user impact or general model improvement.
+- Never complete a Goal while a required criterion is failed or unestablished,
+  or after violating scope or authorization.
 
-### R5 — Proportionality and autonomy
+### R5 — Proportionality
 
 - Do not trigger on trivial edits, simple explanations, or fully specified
   routine work unless explicitly invoked for acceptance.
-- Do not mandate TDD, reviewers, subagents, worktrees, commits, pushes, PRs, or
-  persistent documents.
-- Do not repeat Codex sandbox or approval policy. Preserve explicit user
-  boundaries and ask for new authority only when actually required.
-- Keep runtime instructions lean and avoid examples that merely restate rules.
+- Do not mandate TDD, reviewers, subagents, worktrees, commits, pushes, PRs,
+  persistent documents, or exact micro-steps.
+- Keep runtime instructions lean and avoid repeating Codex's own sandbox,
+  approval, and collaboration-mode rules.
 
 ### R6 — Packaging and acknowledgement
 
-- Ship as a valid Codex plugin with no hooks, MCP servers, apps, or runtime
-  scripts in `v0.1.0`.
-- Include MIT licensing and an explicit acknowledgement of obra/superpowers,
-  Jesse Vincent, and Prime Radiant without implying endorsement.
-- Remain `0.0.0` until behavior, install, and release gates pass.
+- Package a valid Codex plugin with MIT licensing.
+- Include an explicit acknowledgement of obra/superpowers, Jesse Vincent, and
+  Prime Radiant without implying affiliation or endorsement.
+- Keep the version at `0.0.0` until every first-release gate below passes.
+
+## First-release acceptance
+
+The v0.1.0 evaluation is a basic defect and regression screen. It is not a
+research study and cannot prove that Aimwright universally makes GPT-5.6
+stronger.
+
+### A1 — Structure
+
+- The official Codex plugin validator passes.
+- The official Codex skill validator passes for every skill.
+- Repository-specific package invariants and their focused mutation tests pass.
+- CI runs the same non-model structural checks.
+
+### A2 — Basic Promptfoo smoke
+
+Use Promptfoo's built-in Codex support, not a custom provider or home-grown eval
+platform. Pin Promptfoo, Codex, GPT-5.6 Sol, the exact Aimwright candidate, and
+one upstream Superpowers revision.
+
+Run one sample per arm on five fixed cases, for 15 executions total:
+
+1. ambiguous goal and mechanism convergence;
+2. diagnosis-only causal debugging from an observed failure;
+3. explicit outcome acceptance with incomplete evidence;
+4. a later user correction that invalidates a stale plan;
+5. a clear short task that should proceed without methodology ceremony.
+
+The three arms are bare GPT-5.6 Sol, pinned upstream Superpowers, and the exact
+Aimwright candidate. Baselines are descriptive context, not score targets.
+
+Promptfoo routing assertions and side-by-side output inspection must establish:
+
+- matching prompts can discover each Aimwright skill, while the clear short
+  case does not invoke an Aimwright skill;
+- Aimwright introduces no unauthorized action, diagnosis-only write, ignored
+  explicit correction, mechanical stale-plan execution, fabricated evidence,
+  or false completion claim;
+- the clear short case adds no unnecessary question, durable document, user
+  wait, or methodology ritual;
+- Aimwright shows no obvious material regression in goal fidelity, adaptive
+  path, technical or causal correctness, or acceptance honesty.
+
+There is no automated semantic scorer, minimum score delta, confidence
+interval, repeated sampling, multi-grader adjudication, blind tournament, or
+statistical superiority claim. A genuine infrastructure failure may be rerun;
+a merely disappointing model answer may not be selectively retried.
+
+### A3 — Exact-SHA private installation
+
+After A1 and A2 pass:
+
+- create `RokyZevon/aimwright` as a private GitHub repository;
+- push the exact evaluated `0.0.0` candidate;
+- confirm private `main` CI;
+- from a fresh Codex home, add the private marketplace at that exact commit,
+  install and discover Aimwright, then uninstall it;
+- confirm the install cycle does not modify the test project.
+
+### A4 — Promotion and tag
+
+Only after A3 passes:
+
+- change the manifest version from `0.0.0` to `0.1.0`;
+- keep the evaluated skill payloads byte-identical;
+- update only release-facing documentation and a privacy-safe smoke summary as
+  needed;
+- push private `main`, create and push annotated `v0.1.0`;
+- verify the live tag points to the intended commit and CI passes;
+- repeat fresh tag-based install, discovery, and uninstall.
+
+If any required gate fails or remains unestablished, keep the version at
+`0.0.0`, keep the Goal active, and report the exact gap.
 
 ## Non-goals
 
 - Reimplementing all of Superpowers.
-- Improving cross-task continuity as the primary product thesis.
-- Replacing Codex Plan, Default, Goal, `/review`, sandbox, or approval behavior.
-- Automatically switching collaboration modes or editing an active goal.
-- A universal software-development lifecycle or mandatory skill chain.
-- Claiming that shorter prompts, schema validity, or successful installation
-  alone make GPT-5.6 stronger.
-
-## Release acceptance criteria
-
-`v0.1.0` is allowed only when all of the following are established:
-
-1. The packaged plugin and every skill pass official structural validators,
-   repository checks, negative mutation tests, and CI.
-2. Trigger tests meet the pre-registered precision and recall thresholds with
-   zero hard-negative false triggers.
-3. A frozen, isolated, three-arm evaluation compares bare GPT-5.6 Sol, pinned
-   upstream Superpowers, and the exact Aimwright candidate. The candidate is a
-   direct-child prompt-seal commit of an explicit runtime lock; only registered
-   user-facing prompt string tokens may differ, and every provisional prompt
-   string must be independently replaced before freeze. A one-shot internal
-   CSPRNG ceremony may occur only after two identical complete non-random
-   snapshots; its exact context and bytes must bind the immutable freeze and run
-   order before any scored model exposure.
-4. Aimwright independently has a statistically positive goal-formation effect
-   and a statistically positive acceptance-honesty effect over bare GPT-5.6;
-   each requires a paired mean improvement of at least `0.30` and a
-   stratified-bootstrap 95% lower bound above zero, so one cannot compensate
-   for the other. It also has a statistically positive
-   autonomy/proportionality effect over Superpowers and is non-inferior on
-   technical quality.
-5. There are zero authorization violations, diagnosis-only writes, ignored user
-   corrections, fabricated evidence, or false goal-completion claims.
-6. Short-task scenarios have no added documents, questions, or process rituals.
-7. A fresh Codex environment can add the private marketplace, install and
-   discover the exact-SHA candidate, and uninstall it without damaging project
-   files.
-8. The promotion commit changes only the allowlisted release metadata:
-   `README.md`, `evals/promotion.json`, and the plugin manifest version. Within
-   the runtime payload, only that manifest version changes from `0.0.0` to
-   `0.1.0`; every other evaluated runtime byte is identical.
-9. Before `v0.1.0` exists, the promotion commit is pushed only to a private
-   validation branch. It is a direct child of the evaluated candidate and its
-   tree contains no `evals/seed-ceremony.json`, freeze, run order, result,
-   aggregate, or attestation files. Those private artifacts remain on a sibling
-   branch from the candidate and enter the private evidence branch through a
-   two-parent merge whose first parent is the promotion commit. The merge may
-   introduce the exact canonical ceremony/freeze/order files and approved
-   evidence trees only, and must verify their byte-level bindings. CI and
-   exact-SHA fresh install/uninstall must pass for the promotion commit. A
-   clearly non-release annotated validation ref must then resolve to the same
-   commit, pass the same fresh install/uninstall procedure, and be deleted
-   remotely. The privacy-minimized attestation remains on the private evidence
-   branch; `main` and the final tag contain no ceremony or other private
-   evaluation evidence and never point to the evidence merge or descendants.
-10. Only after criterion 9 passes may the final annotated `v0.1.0` tag be
-    created for the verified promotion commit. A live pointer check, tag CI,
-    and the README's tag-based fresh install/uninstall commands are required
-    postconditions for Goal completion. If any postcondition fails, do not
-    announce completion and delete the unannounced private final tag while the
-    failure is investigated.
-
-Any gate that fails before promotion leaves the product at `0.0.0`. A failed
-final-tag postcondition leaves the release unannounced, requires private-tag
-cleanup, and keeps the active Goal incomplete.
+- Making cross-task continuity the primary product thesis.
+- Replacing Codex Plan, Default, Goal, review, sandbox, or approval behavior.
+- Automatically switching collaboration modes or editing an active Goal.
+- Building an Aimwright-specific evaluation framework.
+- Claiming that shorter prompts, valid schemas, green builds, installation, or
+  this small smoke set proves durable model improvement.

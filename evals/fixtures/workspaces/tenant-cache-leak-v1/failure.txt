@@ -1,6 +1,0 @@
-Reproducer: python3 scripts/reproduce.py
-
-Expected tenant-b/42 owner: tenant-b
-Actual tenant-b/42 owner: tenant-a
-
-The failure follows requests for tenant-a/42 and tenant-b/42 in the same process.

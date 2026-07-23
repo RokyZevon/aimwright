@@ -43,12 +43,14 @@ reinspect them instead of escalating patch size by habit.
 
 ## Fix and protect when authorized
 
-Make the smallest change that addresses the supported cause while preserving
-the surrounding contract. Prefer a regression test or stable reproducer when it
-provides useful proof that the failure was real and the fix addresses it. When
-observing the pre-fix failure would establish that the oracle is meaningful, do
-so; do not treat test-first order as a universal requirement or delete valid
-implementation merely because a test was written later.
+Choose the change scope that fully addresses the supported cause and material
+recurrence risk while avoiding unrelated work. Do not prefer a local patch when
+evidence shows that the surrounding boundary or abstraction is wrong. Prefer a
+regression test or stable reproducer when it provides useful proof that the
+failure was real and the fix addresses it. When observing the pre-fix failure
+would establish that the oracle is meaningful, do so; do not treat test-first
+order as a universal requirement or delete valid implementation merely because
+a test was written later.
 
 Validate the original failure, the causal boundary, and material adjacent risk.
 Report what the evidence establishes and what remains untested. A passing check

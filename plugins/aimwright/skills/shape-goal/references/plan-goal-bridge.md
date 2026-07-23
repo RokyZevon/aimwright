@@ -30,7 +30,9 @@ Acceptance impact:
 ```
 
 Do not falsely complete the old goal to replace it. If the environment cannot
-edit the goal, ask the user to use `/goal edit` with the proposed text.
+edit the goal directly, provide the exact replacement objective and ask the
+user to apply it through the Goal update mechanism that the current host
+actually exposes.
 
 ### Ready for Default
 

@@ -10,9 +10,9 @@ implementation, replanning, testing depth, delegation, and tool choice remain
 with Codex.
 
 > Current repository status: unreleased `0.0.0` candidate. The first tag will be
-> `v0.1.0` only after the pre-registered three-arm effectiveness, safety, CI, and
-> private-installation gates pass, followed by private pre-release validation of
-> the exact promotion commit. No final release tag exists during those gates.
+> `v0.1.0` only after official structural checks, a basic Promptfoo
+> non-regression smoke, safety boundaries, CI, and fresh private-installation
+> gates pass. No release tag exists during those gates.
 
 ## Skills
 
@@ -84,74 +84,40 @@ codex plugin marketplace remove aimwright
 These commands are release acceptance criteria. They will not be described as
 verified until they pass from fresh Codex homes against the exact private tag.
 
-Before that final tag is created, the version-only promotion commit is tested by
-its exact SHA on a private validation branch. It is a direct child of the
-evaluated candidate and contains no seed ceremony, freeze, run order, or scored
-evidence. The candidate's private evidence branch is integrated only into
-`release-evidence/v0.1.0`, using the promotion as the merge's first parent. That
-merge admits only the exact bound ceremony/freeze/order files and approved
-evidence trees. A plainly non-release annotated validation ref is resolved and
-installed from a fresh Codex home, then deleted. Its privacy-minimized
-attestation remains on that private
-`release-evidence/v0.1.0` branch; the final `v0.1.0` tag points to the already
-validated promotion commit, not to the evidence commit. If the final live
-pointer, tag CI, or tag-based install confirmation fails, the release is not
-declared complete and the unannounced private tag is removed while the failure
-is investigated.
+Before that tag is created, the exact pushed `0.0.0` candidate SHA is installed,
+discovered, and removed from a fresh Codex home. Promotion may change the
+manifest version and release-facing documentation or privacy-safe summary, but
+the three evaluated skill payloads must remain byte-identical. The same fresh
+check is repeated against the live `v0.1.0` tag.
 
 ### Evidence privacy and a future public repository
 
-Release capture never writes authentication environment variables or reusable
-credential values. Local executable, home, and temporary paths are replaced
-with `<CODEX_BINARY>`, `<CODEX_HOME>`, and `<USER_HOME>` before a transcript is
-written. GitHub responses are reduced to fields needed by the verifier; actor
-profiles, logins, author names and emails, avatars, and unrelated repository
-metadata are discarded. Capture rejects credential patterns, account fields,
-and local-user paths before creating a file. Repository validation scans every
-file under all three evidence roots, including unreferenced files, and also
-scans the eventual `main`/tag payload for credential values, credential-bearing
-filenames, and machine-local paths.
+Raw transcripts, authentication, machine-local paths, and full evaluator
+workspaces remain ignored and local. A committed evaluation summary may include
+only pinned tool and candidate identities, a small sanitized pass table, claim
+limits, and release/install verification needed to audit the narrow claim. It
+must contain no reusable credential, personal account field, or raw home path.
 
-The evidence still intentionally contains release telemetry: the canonical
-repository name, commit and tag hashes, GitHub run/check/job numeric IDs and
-URLs, statuses and timestamps, the Codex version and executable hash, relative
-artifact paths, sizes and hashes, sanitized command output, and the synthetic
-evaluation prompts, model responses, tool events, token counts, timings, and
-grader decisions. None should be treated as a credential, but not all of it is
-appropriate for every public project.
-
-The version-only promotion commit—and therefore `main` and `v0.1.0`—does not
-contain `evals/seed-ceremony.json`, freeze/order, scored results, or release
-attestations. The private `release-evidence/v0.1.0` branch binds the one-shot
-ceremony and frozen matrix, effectiveness results, candidate install/CI
-evidence, exact-promotion and temporary-ref checks, and final-tag postconditions
-to that promotion commit.
-
-Do **not** change repository visibility while `release-evidence/v0.1.0` is
-present without reviewing that ref in its own clean worktree and rerunning
-`python scripts/validate.py`. Also run the public-payload scan against the exact
-`main`/tag tree. The final tag and `main` do not contain or depend on the private
-evidence branch, so that branch may be deleted and its remote absence confirmed
-before publication. Branch deletion is not a secure-erasure guarantee for
-already hosted Git objects. If a scan ever finds a real secret, rotate it
-immediately and use GitHub's sensitive-data removal procedure, or a clean
-replacement repository, before changing visibility.
+Before making the repository public, review every ref and the exact tag tree for
+secrets and machine-local data. A private repository is not a substitute for
+that review, and deleting a branch is not secure erasure of already hosted Git
+objects.
 
 ## Development and evidence
 
 The product contract is in
 [`.aimwright/goals/first-release/spec.md`](.aimwright/goals/first-release/spec.md).
-The research basis is in [`docs/research.md`](docs/research.md), and the frozen
-effectiveness protocol is in [`evals/protocol-v1.json`](evals/protocol-v1.json).
-Fast, repeatable tuning checks live in
-[`evals/development-smokes/`](evals/development-smokes/); their records are
-explicitly ineligible for release evidence.
+The research basis is in [`docs/research.md`](docs/research.md). The basic
+Promptfoo smoke, its exact dependencies, and its deliberately narrow claim
+boundary are documented in [`evals/README.md`](evals/README.md).
 
 Structural checks, successful installation, and shorter prompts do not prove
-that a model performs better. Aimwright's first release requires isolated
-matched comparisons among bare GPT-5.6 Sol, pinned upstream Superpowers, and the
-exact Aimwright candidate, including short-task non-regression and zero-tolerance
-authorization and false-completion gates.
+that a model performs better. Aimwright's first release runs five isolated
+matched smoke cases against bare GPT-5.6 Sol, pinned upstream Superpowers, and
+the exact Aimwright candidate. They screen for obvious routing, stale-plan,
+authorization, false-completion, and short-task proportionality defects.
+Passing this small smoke is not a claim of universal or statistical
+superiority; real effectiveness remains a question for subsequent coding use.
 
 ## Acknowledgements
 
