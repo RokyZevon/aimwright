@@ -3,3 +3,8 @@ __pycache__/
 *.py[cod]
 .venv/
 .eval-runs/
+
+# Evaluation runs contain large transcripts and may include account telemetry.
+evals/artifacts/
+evals/results/
+evals/prompt-author-execution/

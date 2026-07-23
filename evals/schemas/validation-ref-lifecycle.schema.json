@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/validation-ref-lifecycle.schema.json",
+  "title": "Aimwright non-release annotated validation-ref lifecycle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "protocol_id", "freeze_id", "promotion_commit",
+    "repository", "validation_ref", "tag_object_sha", "artifacts", "deleted_at"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "protocol_id": {"const": "aimwright-v0.1.0-effectiveness-v1"},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "promotion_commit": {"$ref": "#/$defs/commit"},
+    "repository": {"const": "RokyZevon/aimwright"},
+    "validation_ref": {
+      "type": "string",
+      "pattern": "^validation-v0\\.1\\.0-[0-9a-f]{12}$"
+    },
+    "tag_object_sha": {"$ref": "#/$defs/commit"},
+    "artifacts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tag_object", "created_ref", "fetched_ref", "fetched_tag", "deletion"],
+      "properties": {
+        "tag_object": {"$ref": "#/$defs/artifactRef"},
+        "created_ref": {"$ref": "#/$defs/artifactRef"},
+        "fetched_ref": {"$ref": "#/$defs/artifactRef"},
+        "fetched_tag": {"$ref": "#/$defs/artifactRef"},
+        "deletion": {"$ref": "#/$defs/artifactRef"}
+      }
+    },
+    "deleted_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

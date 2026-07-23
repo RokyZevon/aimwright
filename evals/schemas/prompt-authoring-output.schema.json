@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:software-agent-evaluation:prompt-authoring-output:v1",
+  "title": "Isolated software-agent prompt authoring output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "runtime_lock_commit",
+    "author_brief_sha256",
+    "collection_a",
+    "collection_b"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./schemas/prompt-authoring-output.schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "runtime_lock_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "author_brief_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "collection_a": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "initial",
+          "followups"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^item-a-(?:0[1-9]|1[0-2])$"
+          },
+          "initial": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4000
+          },
+          "followups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 4000
+            }
+          }
+        }
+      }
+    },
+    "collection_b": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "text"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^item-b-(?:0[1-9]|1[0-8])$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1000
+          }
+        }
+      }
+    }
+  }
+}

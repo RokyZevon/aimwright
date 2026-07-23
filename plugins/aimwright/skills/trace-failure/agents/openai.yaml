@@ -1,0 +1,4 @@
+interface:
+  display_name: "Trace Failure"
+  short_description: "Diagnose observed failures from causal evidence"
+  default_prompt: "Use $trace-failure to establish the failure, trace its earliest divergence, and run the most discriminating causal check."

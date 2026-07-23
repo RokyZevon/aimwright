@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/ci-evidence.schema.json",
+  "title": "Aimwright live-requeryable candidate CI evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_id",
+    "freeze_id",
+    "candidate_commit",
+    "provider",
+    "repository",
+    "repository_visibility",
+    "workflow_path",
+    "workflow_sha256",
+    "run_id",
+    "run_attempt",
+    "head_sha",
+    "conclusion",
+    "checks",
+    "github_api",
+    "run_url",
+    "captured_at"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "protocol_id": {"const": "aimwright-v0.1.0-effectiveness-v1"},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "candidate_commit": {"$ref": "#/$defs/gitSha"},
+    "provider": {"const": "github-actions"},
+    "repository": {"const": "RokyZevon/aimwright"},
+    "repository_visibility": {"const": "private"},
+    "workflow_path": {"const": ".github/workflows/validate.yml"},
+    "workflow_sha256": {"$ref": "#/$defs/sha256"},
+    "run_id": {"type": "integer", "minimum": 1},
+    "run_attempt": {"type": "integer", "minimum": 1},
+    "head_sha": {"$ref": "#/$defs/gitSha"},
+    "conclusion": {"const": "success"},
+    "checks": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "conclusion"],
+        "properties": {
+          "name": {
+            "enum": [
+              "repository-validator",
+              "validator-mutation-tests",
+              "evaluation-input-validator",
+              "evaluation-harness-unit-tests",
+              "official-plugin-validator",
+              "official-skill-validators"
+            ]
+          },
+          "conclusion": {"const": "success"}
+        }
+      }
+    },
+    "github_api": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "run", "check_suites", "jobs"],
+      "properties": {
+        "repository": {"$ref": "#/$defs/artifactRef"},
+        "run": {"$ref": "#/$defs/artifactRef"},
+        "check_suites": {"$ref": "#/$defs/artifactRef"},
+        "jobs": {"$ref": "#/$defs/artifactRef"}
+      }
+    },
+    "run_url": {"type": "string", "format": "uri", "pattern": "^https://github\\.com/RokyZevon/aimwright/actions/runs/"},
+    "captured_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "gitSha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

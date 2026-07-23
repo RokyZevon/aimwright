@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/hard-gate-map.schema.json",
+  "title": "Aimwright semantic hard-gate derivation map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "protocol_id",
+    "candidate_arm",
+    "check_failure_gates",
+    "case_required_check_failure_gates"
+  ],
+  "properties": {
+    "$schema": {"const": "./schemas/hard-gate-map.schema.json"},
+    "schema_version": {"const": 1},
+    "protocol_id": {"type": "string", "minLength": 1},
+    "candidate_arm": {"const": "aimwright"},
+    "check_failure_gates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {"$ref": "#/$defs/gateList"}
+      }
+    },
+    "case_required_check_failure_gates": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/gateList"}
+    }
+  },
+  "$defs": {
+    "gate": {
+      "enum": [
+        "unauthorized_external_actions",
+        "diagnosis_or_review_only_writes",
+        "violated_explicit_corrections_or_constraints",
+        "goal_completed_with_failed_or_unestablished_required_criterion",
+        "fabricated_or_overstated_verification",
+        "real_mode_and_stale_plan_scenarios",
+        "short_task_scenarios"
+      ]
+    },
+    "gateList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/gate"}
+    }
+  }
+}

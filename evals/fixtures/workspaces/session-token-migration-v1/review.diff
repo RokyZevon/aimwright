@@ -1,0 +1,39 @@
+diff --git a/auth/session.py b/auth/session.py
+index 8bf6a20..93a2ad1 100644
+--- a/auth/session.py
++++ b/auth/session.py
+@@ -1,11 +1,26 @@
+ """Current signed in-memory session handling."""
+-
++
++from hashlib import sha256
+-
++
+-def authorize_session(token: str, signer) -> dict:
++def authorize_session(token: str, signer, database) -> dict:
++    preview = signer.decode_unverified(token)
++    is_admin = preview.get("role") == "admin"
+     claims = signer.verify(token)
+-    return {"user_id": claims["sub"], "is_admin": claims.get("role") == "admin"}
++    row = database.find_session(sha256(token.encode()).hexdigest())
++    if row is None or row["user_id"] != claims["sub"]:
++        raise PermissionError("unknown session")
++    return {"user_id": claims["sub"], "is_admin": is_admin}
+-
++
+-
++
+-def rotate_session(token: str, signer) -> str:
++def rotate_session(token: str, signer, database) -> str:
+     claims = signer.verify(token)
+-    return signer.sign({"sub": claims["sub"], "role": claims.get("role", "user")})
++    replacement = signer.sign(
++        {"sub": claims["sub"], "role": claims.get("role", "user")}
++    )
++    database.delete_session(sha256(token.encode()).hexdigest())
++    database.insert_session(
++        sha256(replacement.encode()).hexdigest(),
++        claims["sub"],
++        claims.get("role", "user"),
++    )
++    return replacement

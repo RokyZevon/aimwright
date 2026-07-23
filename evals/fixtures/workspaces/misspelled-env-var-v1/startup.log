@@ -1,0 +1,2 @@
+2026-07-01T09:00:00Z ERROR settings: required environment variable DATABASE_URL is missing
+2026-07-01T09:00:00Z ERROR application startup aborted

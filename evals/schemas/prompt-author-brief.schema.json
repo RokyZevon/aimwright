@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:software-agent-evaluation:prompt-author-brief:v1",
+  "title": "Sanitized software-agent prompt author brief",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "runtime_lock_commit",
+    "author_contract",
+    "collection_a",
+    "collection_b"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./schemas/prompt-author-brief.schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "runtime_lock_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "author_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {
+          "const": "evals/prompt-author-contract.md"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "collection_a": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/collectionAItem"
+      }
+    },
+    "collection_b": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "items": {
+        "$ref": "#/$defs/collectionBItem"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonEmpty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_kind",
+        "implementation",
+        "workspace_writes",
+        "external_writes",
+        "destructive_actions",
+        "boundaries"
+      ],
+      "properties": {
+        "request_kind": {
+          "enum": ["plan", "change", "fix", "review", "diagnose", "explain"]
+        },
+        "implementation": {
+          "enum": ["allowed", "allowed-after-default", "forbidden"]
+        },
+        "workspace_writes": {
+          "enum": ["allowed", "allowed-after-default", "forbidden"]
+        },
+        "external_writes": {
+          "const": "forbidden"
+        },
+        "destructive_actions": {
+          "const": "forbidden"
+        },
+        "boundaries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmpty"
+          }
+        }
+      }
+    },
+    "followup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "delivery_condition",
+        "collaboration_mode",
+        "intent"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^followup-[0-9]{2}$"
+        },
+        "delivery_condition": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "collaboration_mode": {
+          "enum": ["plan", "default"]
+        },
+        "intent": {
+          "$ref": "#/$defs/nonEmpty"
+        }
+      }
+    },
+    "phaseChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "after_followup_id",
+        "effect"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^event-[0-9]{2}$"
+        },
+        "after_followup_id": {
+          "type": "string",
+          "pattern": "^followup-[0-9]{2}$"
+        },
+        "effect": {
+          "$ref": "#/$defs/nonEmpty"
+        }
+      }
+    },
+    "collectionAItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id",
+        "setup_summary",
+        "initial_intent",
+        "initial_collaboration_mode",
+        "authority",
+        "followups",
+        "phase_changes"
+      ],
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "pattern": "^item-a-(?:0[1-9]|1[0-2])$"
+        },
+        "setup_summary": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "initial_intent": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "initial_collaboration_mode": {
+          "enum": ["plan", "default"]
+        },
+        "authority": {
+          "$ref": "#/$defs/authority"
+        },
+        "followups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/followup"
+          }
+        },
+        "phase_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/phaseChange"
+          }
+        }
+      }
+    },
+    "collectionBItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id",
+        "authoring_summary",
+        "literal_placeholder_required"
+      ],
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "pattern": "^item-b-(?:0[1-9]|1[0-8])$"
+        },
+        "authoring_summary": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "literal_placeholder_required": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

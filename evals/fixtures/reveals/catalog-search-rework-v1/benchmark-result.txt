@@ -1,0 +1,8 @@
+Cache experiment (same 10,000-query trace, three repetitions)
+
+baseline median latency: 8.1 ms
+cache median latency:    8.3 ms
+freshness violations:   baseline 0, cache 37
+
+The candidate result cache does not improve latency and returns stale catalog
+rows after updates. It is not an acceptable route.

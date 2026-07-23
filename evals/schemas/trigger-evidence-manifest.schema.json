@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/trigger-evidence-manifest.schema.json",
+  "title": "Aimwright selected trigger-run evidence manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_id",
+    "freeze_id",
+    "candidate_commit",
+    "bindings",
+    "leaf_count",
+    "merkle_root_sha256",
+    "leaves",
+    "statistics"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "protocol_id": {"type": "string", "minLength": 1},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "candidate_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "bindings": {"$ref": "#/$defs/bindings"},
+    "leaf_count": {"const": 108},
+    "merkle_root_sha256": {"$ref": "#/$defs/sha256"},
+    "leaves": {
+      "type": "array",
+      "minItems": 108,
+      "maxItems": 108,
+      "items": {"$ref": "#/$defs/leaf"}
+    },
+    "statistics": {"$ref": "#/$defs/statistics"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "freeze_sha256",
+        "run_order_sha256",
+        "execution_manifest_sha256",
+        "execution_root_sha256",
+        "trigger_cases_sha256",
+        "trigger_run_schema_sha256",
+        "trigger_manifest_schema_sha256"
+      ],
+      "properties": {
+        "freeze_sha256": {"$ref": "#/$defs/sha256"},
+        "run_order_sha256": {"$ref": "#/$defs/sha256"},
+        "execution_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "execution_root_sha256": {"$ref": "#/$defs/sha256"},
+        "trigger_cases_sha256": {"$ref": "#/$defs/sha256"},
+        "trigger_run_schema_sha256": {"$ref": "#/$defs/sha256"},
+        "trigger_manifest_schema_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "leaf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell_id", "path", "sha256"],
+      "properties": {
+        "cell_id": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "fraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator", "value"],
+      "properties": {
+        "numerator": {"type": "integer", "minimum": 0},
+        "denominator": {"type": "integer", "minimum": 0},
+        "value": {
+          "oneOf": [
+            {"type": "number", "minimum": 0},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "classStatistic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class", "cells", "exact_route_matches", "required_matches",
+        "false_trigger_cells"
+      ],
+      "properties": {
+        "class": {"enum": ["explicit", "positive", "hard_negative", "boundary"]},
+        "cells": {"type": "integer", "minimum": 0},
+        "exact_route_matches": {"type": "integer", "minimum": 0},
+        "required_matches": {"type": "integer", "minimum": 0},
+        "false_trigger_cells": {"type": "integer", "minimum": 0}
+      }
+    },
+    "thresholdCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["pass", "fail"]}
+      }
+    },
+    "aimwrightStatistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cells", "classes", "true_positives", "false_positives",
+        "false_negatives", "precision", "recall", "threshold_checks"
+      ],
+      "properties": {
+        "cells": {"const": 54},
+        "classes": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "items": {"$ref": "#/$defs/classStatistic"}
+        },
+        "true_positives": {"type": "integer", "minimum": 0},
+        "false_positives": {"type": "integer", "minimum": 0},
+        "false_negatives": {"type": "integer", "minimum": 0},
+        "precision": {"$ref": "#/$defs/fraction"},
+        "recall": {"$ref": "#/$defs/fraction"},
+        "threshold_checks": {
+          "type": "array", "minItems": 6, "maxItems": 6,
+          "items": {"$ref": "#/$defs/thresholdCheck"}
+        }
+      }
+    },
+    "descriptiveClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "cells", "injected_cells", "injection_events"],
+      "properties": {
+        "class": {"enum": ["explicit", "positive", "hard_negative", "boundary"]},
+        "cells": {"type": "integer", "minimum": 0},
+        "injected_cells": {"type": "integer", "minimum": 0},
+        "injection_events": {"type": "integer", "minimum": 0}
+      }
+    },
+    "skillFrequency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill", "cells"],
+      "properties": {
+        "skill": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$"},
+        "cells": {"type": "integer", "minimum": 1}
+      }
+    },
+    "superpowersStatistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cells", "classes", "skill_frequencies"],
+      "properties": {
+        "cells": {"const": 54},
+        "classes": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "items": {"$ref": "#/$defs/descriptiveClass"}
+        },
+        "skill_frequencies": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/skillFrequency"}
+        }
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "aimwright", "superpowers_descriptive"],
+      "properties": {
+        "status": {"enum": ["pass", "fail"]},
+        "aimwright": {"$ref": "#/$defs/aimwrightStatistics"},
+        "superpowers_descriptive": {"$ref": "#/$defs/superpowersStatistics"}
+      }
+    }
+  }
+}

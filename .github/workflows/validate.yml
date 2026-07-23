@@ -1,0 +1,93 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Install the official validators' YAML dependency
+        run: python -m pip install --disable-pip-version-check -r scripts/requirements.txt
+      - name: repository-validator
+        env:
+          GH_TOKEN: ${{ github.ref == 'refs/heads/release-evidence/v0.1.0' && github.token || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/*.py evals/scripts/*.py
+          python scripts/validate.py
+      - name: validator-mutation-tests
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: development-smoke-no-model-validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python evals/development-smokes/scripts/development_smoke.py validate
+          python evals/development-smokes/scripts/check_separation.py
+          python -m unittest discover -s evals/development-smokes -p 'test_*.py' -v
+      - name: private-pre-release-readiness
+        if: ${{ hashFiles('evals/pre-release-evidence/attestation.json') != '' && hashFiles('evals/post-release-evidence/attestation.json') == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/validate_pre_release.py
+      - name: private-post-release-confirmation
+        if: ${{ hashFiles('evals/post-release-evidence/attestation.json') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/validate_post_release.py
+      - name: evaluation-input-validator
+        run: python evals/scripts/validate_artifacts.py
+      - name: evaluation-harness-unit-tests
+        run: python -m unittest discover -s evals/scripts -p 'test_*.py' -v
+      - name: Check out the pinned official Codex validators
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          repository: openai/codex
+          ref: c00e2e851cd80191319d3a9146cfcff36b7c3b29
+          path: .official-codex
+          persist-credentials: false
+      - name: official-plugin-validator
+        run: >-
+          python
+          .official-codex/codex-rs/skills/src/assets/samples/plugin-creator/scripts/validate_plugin.py
+          plugins/aimwright
+      - name: official-skill-validators
+        shell: bash
+        run: |
+          set -euo pipefail
+          validator=.official-codex/codex-rs/skills/src/assets/samples/skill-creator/scripts/quick_validate.py
+          for skill in plugins/aimwright/skills/*; do
+            python "$validator" "$skill"
+          done
+      - name: Check out private pre-release evidence for the final tag
+        if: ${{ github.ref == 'refs/tags/v0.1.0' }}
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: release-evidence/v0.1.0
+          path: .release-evidence-checkout
+          fetch-depth: 0
+          persist-credentials: false
+      - name: final-tag-private-pre-release-binding
+        if: ${{ github.ref == 'refs/tags/v0.1.0' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROMOTION_SHA: ${{ github.sha }}
+        run: >-
+          python scripts/validate_pre_release.py
+          --root .release-evidence-checkout
+          --final-tag-policy matching
+          --expected-promotion "$PROMOTION_SHA"

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/grading-runner-entry.schema.json",
+  "title": "Aimwright canonical one-shot grading entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "kind", "algorithm", "runner_id", "protocol_id",
+    "freeze_id", "phase", "schedule_index", "core_order_index", "cell_id",
+    "grader_id", "role", "grading_schedule_entry", "mapping", "bundle",
+    "canary_manifest", "independent_records", "adjudication_triggers"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "aimwright-one-shot-grading-entry-v1"},
+    "algorithm": {"const": "canonical-serial-one-shot-grading-v1"},
+    "runner_id": {"$ref": "#/$defs/sha256"},
+    "protocol_id": {"type": "string", "minLength": 1},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "phase": {"enum": ["independent", "adjudication"]},
+    "schedule_index": {"type": "integer", "minimum": 1, "maximum": 324},
+    "core_order_index": {"type": "integer", "minimum": 1, "maximum": 108},
+    "cell_id": {"type": "string", "minLength": 1},
+    "grader_id": {"enum": ["grader-terra", "grader-54", "grader-55"]},
+    "role": {"enum": ["independent", "adjudicator"]},
+    "grading_schedule_entry": {
+      "oneOf": [
+        {"$ref": "#/$defs/scheduleEntry"},
+        {"type": "null"}
+      ]
+    },
+    "mapping": {"$ref": "#/$defs/artifactRef"},
+    "bundle": {"$ref": "#/$defs/artifactRef"},
+    "canary_manifest": {"$ref": "#/$defs/artifactRef"},
+    "independent_records": {
+      "type": "array",
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/artifactRef"}
+    },
+    "adjudication_triggers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "scheduleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schedule_index", "cell_id", "grader_id", "role", "within_cell_order"
+      ],
+      "properties": {
+        "schedule_index": {"type": "integer", "minimum": 1, "maximum": 216},
+        "cell_id": {"type": "string", "minLength": 1},
+        "grader_id": {"enum": ["grader-terra", "grader-54"]},
+        "role": {"const": "independent"},
+        "within_cell_order": {"enum": [1, 2]}
+      }
+    }
+  }
+}

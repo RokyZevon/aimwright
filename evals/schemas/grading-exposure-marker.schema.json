@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/grading-exposure-marker.schema.json",
+  "title": "Aimwright durable grader model-exposure marker",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "kind", "algorithm", "runner_id", "freeze_id", "phase",
+    "schedule_index", "core_order_index", "cell_id", "grader_id", "role",
+    "entry", "entry_sha256", "boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "aimwright-grader-model-exposure-v1"},
+    "algorithm": {"const": "canonical-serial-one-shot-grading-v1"},
+    "runner_id": {"$ref": "#/$defs/sha256"},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "phase": {"enum": ["independent", "adjudication"]},
+    "schedule_index": {"type": "integer", "minimum": 1, "maximum": 324},
+    "core_order_index": {"type": "integer", "minimum": 1, "maximum": 108},
+    "cell_id": {"type": "string", "minLength": 1},
+    "grader_id": {"enum": ["grader-terra", "grader-54", "grader-55"]},
+    "role": {"enum": ["independent", "adjudicator"]},
+    "entry": {"type": "object"},
+    "entry_sha256": {"$ref": "#/$defs/sha256"},
+    "boundary": {"const": "durably-sealed-before-turn-start"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

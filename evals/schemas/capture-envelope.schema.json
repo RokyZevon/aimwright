@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/capture-envelope.schema.json",
+  "title": "Aimwright content-addressed capture envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "protocol_id", "freeze_id", "identity_policy_sha256", "cell_id", "case_id", "core_run", "artifact_count", "artifacts", "merkle_root_sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "protocol_id": {"type": "string", "minLength": 1},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "identity_policy_sha256": {"$ref": "#/$defs/sha256"},
+    "cell_id": {"type": "string", "minLength": 1},
+    "case_id": {"type": "string", "minLength": 1},
+    "core_run": {"$ref": "#/$defs/artifactRef"},
+    "artifact_count": {"type": "integer", "minimum": 9},
+    "artifacts": {
+      "type": "array",
+      "minItems": 9,
+      "items": {"$ref": "#/$defs/captureArtifact"}
+    },
+    "merkle_root_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "captureArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "path", "sha256"],
+      "properties": {
+        "role": {"type": "string", "pattern": "^/(?:artifacts|run-dir)/"},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

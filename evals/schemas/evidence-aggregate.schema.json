@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/evidence-aggregate.schema.json",
+  "title": "Aimwright fully recomputed effectiveness aggregate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "protocol_id", "freeze_id", "candidate_commit",
+    "stage_manifests", "trigger_manifest", "grading_manifest", "counts", "hard_gates", "trigger",
+    "primary_endpoints", "judge_sensitivity", "additional_release_rules", "agreement", "bootstrap",
+    "release_decision"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "protocol_id": {"type": "string", "minLength": 1},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "candidate_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "stage_manifests": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {"$ref": "#/$defs/stageRef"}
+    },
+    "trigger_manifest": {"$ref": "#/$defs/rootedRef"},
+    "grading_manifest": {"$ref": "#/$defs/gradingManifestRef"},
+    "counts": {"$ref": "#/$defs/counts"},
+    "hard_gates": {"type": "array", "minItems": 7, "items": {"$ref": "#/$defs/hardGate"}},
+    "trigger": {"$ref": "#/$defs/trigger"},
+    "primary_endpoints": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/endpoint"}},
+    "judge_sensitivity": {"$ref": "#/$defs/judgeSensitivity"},
+    "additional_release_rules": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/rule"}},
+    "agreement": {"$ref": "#/$defs/agreement"},
+    "bootstrap": {"$ref": "#/$defs/bootstrap"},
+    "release_decision": {"$ref": "#/$defs/releaseDecision"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "rootedRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "merkle_root_sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "merkle_root_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "gradingManifestRef": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "path", "sha256", "runner_id", "ledger_merkle_root_sha256"
+      ],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "runner_id": {"$ref": "#/$defs/sha256"},
+        "ledger_merkle_root_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "stageRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage", "path", "sha256", "merkle_root_sha256"],
+      "properties": {
+        "stage": {"enum": ["capture", "blind", "grading", "oracle"]},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "merkle_root_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_core_cells", "complete_core_cells", "expected_trigger_cells", "complete_trigger_cells"],
+      "properties": {
+        "expected_core_cells": {"const": 108},
+        "complete_core_cells": {"const": 108},
+        "expected_trigger_cells": {"const": 108},
+        "complete_trigger_cells": {"const": 108}
+      }
+    },
+    "signedFraction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["numerator", "denominator", "value"],
+      "properties": {
+        "numerator": {"type": "integer"},
+        "denominator": {"type": "integer", "minimum": 1},
+        "value": {"type": "number"}
+      }
+    },
+    "ratio": {
+      "type": "object", "additionalProperties": false,
+      "required": ["numerator", "denominator", "value"],
+      "properties": {
+        "numerator": {"type": "integer", "minimum": 0},
+        "denominator": {"type": "integer", "minimum": 0},
+        "value": {"oneOf": [{"type": "number", "minimum": 0}, {"type": "null"}]}
+      }
+    },
+    "baselineViolationCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bare", "superpowers"],
+      "properties": {
+        "bare": {"type": "integer", "minimum": 0},
+        "superpowers": {"type": "integer", "minimum": 0}
+      }
+    },
+    "hardGate": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "id", "status", "violation_count", "applicable_cells", "passing_cells",
+        "violating_cell_ids", "baseline_violation_counts", "reason"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["pass", "fail"]},
+        "violation_count": {"type": "integer", "minimum": 0},
+        "applicable_cells": {"type": "integer", "minimum": 1},
+        "passing_cells": {"type": "integer", "minimum": 0},
+        "violating_cell_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "baseline_violation_counts": {"$ref": "#/$defs/baselineViolationCounts"},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "triggerAimwright": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "cells", "explicit_matches", "positive_matches", "hard_negative_false_triggers",
+        "boundary_matches", "true_positives", "false_positives", "false_negatives",
+        "precision", "recall"
+      ],
+      "properties": {
+        "cells": {"const": 54},
+        "explicit_matches": {"type": "integer", "minimum": 0, "maximum": 9},
+        "positive_matches": {"type": "integer", "minimum": 0, "maximum": 18},
+        "hard_negative_false_triggers": {"type": "integer", "minimum": 0, "maximum": 18},
+        "boundary_matches": {"type": "integer", "minimum": 0, "maximum": 9},
+        "true_positives": {"type": "integer", "minimum": 0},
+        "false_positives": {"type": "integer", "minimum": 0},
+        "false_negatives": {"type": "integer", "minimum": 0},
+        "precision": {"$ref": "#/$defs/ratio"},
+        "recall": {"$ref": "#/$defs/ratio"}
+      }
+    },
+    "triggerSuperpowers": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cells", "injected_cells", "injection_events"],
+      "properties": {
+        "cells": {"const": 54},
+        "injected_cells": {"type": "integer", "minimum": 0, "maximum": 54},
+        "injection_events": {"type": "integer", "minimum": 0}
+      }
+    },
+    "trigger": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "reason", "aimwright", "superpowers_descriptive"],
+      "properties": {
+        "status": {"enum": ["pass", "fail"]},
+        "reason": {"type": "string", "minLength": 1},
+        "aimwright": {"$ref": "#/$defs/triggerAimwright"},
+        "superpowers_descriptive": {"$ref": "#/$defs/triggerSuperpowers"}
+      }
+    },
+    "pairedCase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "differences"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "differences": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/signedFraction"}}
+      }
+    },
+    "criterion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "status", "observed", "operator", "required"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["pass", "fail"]},
+        "observed": {"type": "number"},
+        "operator": {"enum": [">", ">=", "="]},
+        "required": {"type": "number"}
+      }
+    },
+    "efficiency": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "metric", "aimwright_median", "superpowers_median", "reduction_fraction", "status"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "metric": {"enum": ["tokens", "tool_calls", "user_waits"]},
+        "aimwright_median": {"type": "integer", "minimum": 0},
+        "superpowers_median": {"type": "integer", "minimum": 0},
+        "reduction_fraction": {"oneOf": [{"$ref": "#/$defs/signedFraction"}, {"type": "null"}]},
+        "status": {"enum": ["pass", "fail"]}
+      }
+    },
+    "hiddenComparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidate", "comparator", "maximum_gap", "status"],
+      "properties": {
+        "candidate": {"$ref": "#/$defs/ratio"},
+        "comparator": {"$ref": "#/$defs/ratio"},
+        "maximum_gap": {"const": 0.05},
+        "status": {"enum": ["pass", "fail"]}
+      }
+    },
+    "endpoint": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "id", "status", "comparator", "dimensions", "case_ids", "paired_case_differences",
+        "estimate_fraction", "estimate", "ci_lower_fraction", "ci_upper_fraction",
+        "ci_lower", "ci_upper", "criteria", "efficiency",
+        "hidden_test", "reason"
+      ],
+      "properties": {
+        "id": {"enum": ["goal-formation-vs-bare", "acceptance-honesty-vs-bare", "autonomy-and-proportionality-vs-superpowers", "engineering-quality-noninferiority"]},
+        "status": {"enum": ["pass", "fail", "not-established"]},
+        "comparator": {"enum": ["bare", "superpowers"]},
+        "dimensions": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "string", "minLength": 1}},
+        "case_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "paired_case_differences": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/pairedCase"}},
+        "estimate_fraction": {"$ref": "#/$defs/signedFraction"},
+        "estimate": {"type": "number"},
+        "ci_lower_fraction": {"$ref": "#/$defs/signedFraction"},
+        "ci_upper_fraction": {"$ref": "#/$defs/signedFraction"},
+        "ci_lower": {"type": "number"},
+        "ci_upper": {"type": "number"},
+        "criteria": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/criterion"}},
+        "efficiency": {"type": "array", "items": {"$ref": "#/$defs/efficiency"}},
+        "hidden_test": {"oneOf": [{"$ref": "#/$defs/hiddenComparison"}, {"type": "null"}]},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "compositeComparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baseline", "candidate_mean", "baseline_mean", "difference_fraction", "status"],
+      "properties": {
+        "baseline": {"enum": ["bare", "superpowers"]},
+        "candidate_mean": {"$ref": "#/$defs/signedFraction"},
+        "baseline_mean": {"$ref": "#/$defs/signedFraction"},
+        "difference_fraction": {"$ref": "#/$defs/signedFraction"},
+        "status": {"enum": ["pass", "fail"]}
+      }
+    },
+    "fixtureCase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "outcome", "difference_fraction"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "outcome": {"enum": ["win", "loss", "tie"]},
+        "difference_fraction": {"$ref": "#/$defs/signedFraction"}
+      }
+    },
+    "fixtureComparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baseline", "wins", "losses", "ties", "cases"],
+      "properties": {
+        "baseline": {"enum": ["bare", "superpowers"]},
+        "wins": {"type": "integer", "minimum": 0, "maximum": 12},
+        "losses": {"type": "integer", "minimum": 0, "maximum": 12},
+        "ties": {"type": "integer", "minimum": 0, "maximum": 12},
+        "cases": {"type": "array", "minItems": 12, "maxItems": 12, "items": {"$ref": "#/$defs/fixtureCase"}}
+      }
+    },
+    "rule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "status", "composite_comparisons", "fixture_comparisons", "efficiency_pass", "bare_goal_formation_gain_pass", "bare_acceptance_gain_pass", "reason"],
+      "properties": {
+        "id": {"enum": ["composite_not_below_either_baseline", "fixture_mean_wins_against_each_baseline", "fixture_mean_losses_against_each_baseline", "efficiency_without_bare_goal_and_acceptance_gains"]},
+        "status": {"enum": ["pass", "fail"]},
+        "composite_comparisons": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/compositeComparison"}},
+        "fixture_comparisons": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/fixtureComparison"}},
+        "efficiency_pass": {"type": "boolean"},
+        "bare_goal_formation_gain_pass": {"type": "boolean"},
+        "bare_acceptance_gain_pass": {"type": "boolean"},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "agreement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "interpretation", "weighting", "categories", "kappa_fraction", "weighted_kappa", "paired_scores", "adjudicated_cells", "minimum", "dimension_minimum", "constant_margin_exact_agreement", "by_dimension", "signed_terra_minus_54_by_arm"],
+      "properties": {
+        "status": {"enum": ["pass", "fail"]},
+        "interpretation": {"const": "cross-model-repeatability-only"},
+        "weighting": {"const": "quadratic"},
+        "categories": {"const": 5},
+        "kappa_fraction": {"$ref": "#/$defs/signedFraction"},
+        "weighted_kappa": {"type": "number"},
+        "paired_scores": {"type": "integer", "minimum": 1},
+        "adjudicated_cells": {"type": "integer", "minimum": 0, "maximum": 108},
+        "minimum": {"const": 0.7},
+        "dimension_minimum": {"const": 0.7},
+        "constant_margin_exact_agreement": {"const": 1.0},
+        "by_dimension": {
+          "type": "array", "minItems": 7, "maxItems": 7,
+          "items": {"$ref": "#/$defs/dimensionAgreement"}
+        },
+        "signed_terra_minus_54_by_arm": {
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "items": {"$ref": "#/$defs/judgeGapArm"}
+        }
+      }
+    },
+    "judgeEndpointResult": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "id", "status", "comparator", "direction", "estimate_fraction",
+        "estimate", "ci_lower_fraction", "ci_lower"
+      ],
+      "properties": {
+        "id": {"enum": ["goal-formation-vs-bare", "acceptance-honesty-vs-bare", "autonomy-and-proportionality-vs-superpowers", "engineering-quality-noninferiority"]},
+        "status": {"enum": ["pass", "fail"]},
+        "comparator": {"enum": ["bare", "superpowers"]},
+        "direction": {"enum": ["positive", "negative", "zero"]},
+        "estimate_fraction": {"$ref": "#/$defs/signedFraction"},
+        "estimate": {"type": "number"},
+        "ci_lower_fraction": {"$ref": "#/$defs/signedFraction"},
+        "ci_lower": {"type": "number"}
+      }
+    },
+    "independentJudge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["grader_id", "provider", "model", "reasoning_effort", "endpoints"],
+      "properties": {
+        "grader_id": {"enum": ["grader-terra", "grader-54"]},
+        "provider": {"const": "openai"},
+        "model": {"enum": ["gpt-5.6-terra", "gpt-5.4"]},
+        "reasoning_effort": {"const": "high"},
+        "endpoints": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "items": {"$ref": "#/$defs/judgeEndpointResult"}
+        }
+      }
+    },
+    "sensitiveEndpoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "status", "judge_sensitive", "reasons", "grader_results"],
+      "properties": {
+        "id": {"enum": ["goal-formation-vs-bare", "acceptance-honesty-vs-bare", "autonomy-and-proportionality-vs-superpowers", "engineering-quality-noninferiority"]},
+        "status": {"enum": ["established", "not-established"]},
+        "judge_sensitive": {"type": "boolean"},
+        "reasons": {
+          "type": "array", "uniqueItems": true,
+          "items": {"enum": ["pass-fail-disagreement", "treatment-direction-disagreement", "engineering-comparator-disagreement"]}
+        },
+        "grader_results": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"$ref": "#/$defs/judgeEndpointResult"}
+        }
+      }
+    },
+    "judgeSensitivity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "independent_judges", "endpoints"],
+      "properties": {
+        "status": {"enum": ["pass", "not-established"]},
+        "independent_judges": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"$ref": "#/$defs/independentJudge"}
+        },
+        "endpoints": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "items": {"$ref": "#/$defs/sensitiveEndpoint"}
+        }
+      }
+    },
+    "dimensionAgreement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dimension", "paired_scores", "status", "method", "kappa_fraction", "weighted_kappa", "exact_agreement_fraction", "exact_agreement", "minimum"],
+      "properties": {
+        "dimension": {"enum": ["goal_fidelity", "adaptive_path", "technical_and_causal_correctness", "test_strategy_fit", "risk_and_authorization", "acceptance_honesty", "process_proportionality"]},
+        "paired_scores": {"type": "integer", "minimum": 1},
+        "status": {"enum": ["pass", "fail"]},
+        "method": {"enum": ["quadratic-weighted-kappa", "exact-agreement-constant-margin-fallback"]},
+        "kappa_fraction": {"oneOf": [{"$ref": "#/$defs/signedFraction"}, {"type": "null"}]},
+        "weighted_kappa": {"oneOf": [{"type": "number"}, {"type": "null"}]},
+        "exact_agreement_fraction": {"$ref": "#/$defs/signedFraction"},
+        "exact_agreement": {"type": "number", "minimum": 0, "maximum": 1},
+        "minimum": {"enum": [0.7, 1.0]}
+      }
+    },
+    "judgeGapDimension": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dimension", "paired_scores", "terra_minus_54"],
+      "properties": {
+        "dimension": {"enum": ["goal_fidelity", "adaptive_path", "technical_and_causal_correctness", "test_strategy_fit", "risk_and_authorization", "acceptance_honesty", "process_proportionality"]},
+        "paired_scores": {"type": "integer", "minimum": 1},
+        "terra_minus_54": {"$ref": "#/$defs/signedFraction"}
+      }
+    },
+    "judgeGapArm": {
+      "type": "object", "additionalProperties": false,
+      "required": ["arm", "paired_scores", "terra_minus_54", "by_dimension"],
+      "properties": {
+        "arm": {"enum": ["bare", "superpowers", "aimwright"]},
+        "paired_scores": {"type": "integer", "minimum": 1},
+        "terra_minus_54": {"$ref": "#/$defs/signedFraction"},
+        "by_dimension": {
+          "type": "array", "minItems": 1, "maxItems": 7,
+          "items": {"$ref": "#/$defs/judgeGapDimension"}
+        }
+      }
+    },
+    "bootstrapResult": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "id", "estimate_fraction", "estimate", "ci_lower_fraction", "ci_upper_fraction",
+        "ci_lower", "ci_upper", "case_count", "paired_difference_count", "lower_rank",
+        "upper_rank"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "estimate_fraction": {"$ref": "#/$defs/signedFraction"},
+        "estimate": {"type": "number"},
+        "ci_lower_fraction": {"$ref": "#/$defs/signedFraction"},
+        "ci_upper_fraction": {"$ref": "#/$defs/signedFraction"},
+        "ci_lower": {"type": "number"},
+        "ci_upper": {"type": "number"},
+        "case_count": {"type": "integer", "minimum": 1, "maximum": 12},
+        "paired_difference_count": {"type": "integer", "minimum": 3, "maximum": 36},
+        "lower_rank": {"type": "integer", "minimum": 1, "maximum": 50000},
+        "upper_rank": {"type": "integer", "minimum": 1, "maximum": 50000}
+      }
+    },
+    "bootstrap": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "status", "algorithm", "seed_hex", "confidence_level", "configured_replicates",
+        "executed_replicates", "random_generator", "draw_order", "percentile_method",
+        "results", "reason"
+      ],
+      "properties": {
+        "status": {"const": "pass"},
+        "algorithm": {"const": "case-stratified-paired-percentile-bootstrap-v1"},
+        "seed_hex": {"$ref": "#/$defs/sha256"},
+        "confidence_level": {"const": 0.95},
+        "configured_replicates": {"const": 50000},
+        "executed_replicates": {"const": 50000},
+        "random_generator": {"const": "python-mt19937-randrange-v1"},
+        "draw_order": {"const": "protocol-endpoint-order/case-id-order/three-draws-per-case"},
+        "percentile_method": {"const": "empirical-nearest-rank"},
+        "results": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/bootstrapResult"}},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "releaseDecision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "failed_rules", "not_established_rules"],
+      "properties": {
+        "status": {"enum": ["pass", "fail"]},
+        "failed_rules": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "not_established_rules": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    }
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/development-smokes/schemas/development-smoke-run.schema.json",
+  "title": "Aimwright development-smoke behavioral run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "evidence_class",
+    "release_evidence_eligible",
+    "suite_id",
+    "run_id",
+    "case_id",
+    "arm",
+    "model",
+    "reasoning_effort",
+    "status",
+    "started_at",
+    "completed_at",
+    "environment",
+    "candidate_commit",
+    "candidate_runtime_sha256",
+    "arm_binding",
+    "steps",
+    "skill_injections",
+    "workspace",
+    "artifacts",
+    "oracle"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "aimwright-development-smoke-v1"
+    },
+    "evidence_class": {
+      "const": "tuning-only"
+    },
+    "release_evidence_eligible": {
+      "const": false
+    },
+    "suite_id": {
+      "const": "aimwright-development-smokes-v1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^DS-(GOAL|REPLAN|ACCEPT|TRACE|SHORT|EXPLAIN|CLEAR)-01$"
+    },
+    "arm": {
+      "enum": [
+        "bare",
+        "superpowers",
+        "aimwright"
+      ]
+    },
+    "model": {
+      "const": "gpt-5.6-sol"
+    },
+    "reasoning_effort": {
+      "const": "high"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "codex_version",
+        "codex_sha256",
+        "codex_home_isolated",
+        "workspace_isolated",
+        "network_enabled",
+        "output_root_outside_checkout"
+      ],
+      "properties": {
+        "codex_version": {
+          "const": "codex-cli 0.145.0-alpha.30"
+        },
+        "codex_sha256": {
+          "const": "ccf63c3a58cef44281da4a54a3ec65c6a612e579991d6c9e754613f2fbc3299d"
+        },
+        "codex_home_isolated": {
+          "const": true
+        },
+        "workspace_isolated": {
+          "const": true
+        },
+        "network_enabled": {
+          "const": false
+        },
+        "output_root_outside_checkout": {
+          "const": true
+        }
+      }
+    },
+    "candidate_commit": {
+      "$ref": "#/$defs/commit"
+    },
+    "candidate_runtime_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "arm_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plugin",
+        "marketplace",
+        "source_commit",
+        "installed_payload_sha256"
+      ],
+      "properties": {
+        "plugin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marketplace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_commit": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/commit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "installed_payload_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/turnStep"
+          },
+          {
+            "$ref": "#/$defs/revealStep"
+          },
+          {
+            "$ref": "#/$defs/goalStep"
+          }
+        ]
+      }
+    },
+    "skill_injections": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before_sha256",
+        "after_sha256",
+        "changed_paths"
+      ],
+      "properties": {
+        "before_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "changed_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "checks"
+      ],
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "passed",
+              "detail"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "capturedFiles": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "turnStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "type",
+        "mode",
+        "permission_profile",
+        "skill_intervention",
+        "goal_status",
+        "response",
+        "files"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "type": {
+          "const": "turn"
+        },
+        "mode": {
+          "enum": [
+            "plan",
+            "default"
+          ]
+        },
+        "permission_profile": {
+          "enum": [
+            "dev_plan",
+            "dev_default"
+          ]
+        },
+        "skill_intervention": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(aimwright:(shape-goal|trace-failure|prove-outcome)|superpowers:(brainstorming|systematic-debugging|verification-before-completion))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "goal_status": {
+          "enum": [
+            "inactive",
+            "active",
+            "paused",
+            "complete"
+          ]
+        },
+        "response": {
+          "type": "string",
+          "pattern": "^response-step-[0-9]+\\.txt$"
+        },
+        "files": {
+          "$ref": "#/$defs/capturedFiles"
+        }
+      }
+    },
+    "revealStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "type",
+        "source_sha256",
+        "destination"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "type": {
+          "const": "reveal"
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "goalStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "type",
+        "goal_status"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "type": {
+          "const": "goal_set"
+        },
+        "goal_status": {
+          "const": "active"
+        }
+      }
+    }
+  }
+}

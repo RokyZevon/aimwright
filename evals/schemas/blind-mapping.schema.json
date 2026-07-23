@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/blind-mapping.schema.json",
+  "title": "Aimwright separately sealed blind-bundle mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "protocol_id", "freeze_id", "identity_policy_sha256", "blind_identity_policy", "cell_id", "case_id", "bundle_id", "bundle", "capture"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "protocol_id": {"type": "string", "minLength": 1},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "identity_policy_sha256": {"$ref": "#/$defs/sha256"},
+    "blind_identity_policy": {"$ref": "#/$defs/identityPolicy"},
+    "cell_id": {"type": "string", "minLength": 1},
+    "case_id": {"type": "string", "minLength": 1},
+    "bundle_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "bundle": {"$ref": "#/$defs/bundleRef"},
+    "capture": {"$ref": "#/$defs/artifactRef"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "gitSha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "identitySourceFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "identitySkill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "frontmatter_name", "h1", "display_name", "source_files"],
+      "properties": {
+        "slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+        "frontmatter_name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+        "h1": {
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {"type": "null"}
+          ]
+        },
+        "display_name": {
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {"type": "null"}
+          ]
+        },
+        "source_files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {"$ref": "#/$defs/identitySourceFile"}
+        }
+      }
+    },
+    "identitySource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "skill_root", "skill_count", "skills"],
+      "properties": {
+        "commit": {"$ref": "#/$defs/gitSha"},
+        "skill_root": {"type": "string", "minLength": 1},
+        "skill_count": {"type": "integer", "minimum": 1},
+        "skills": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/identitySkill"}
+        }
+      }
+    },
+    "identityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "algorithm",
+        "placeholder",
+        "expected_skill_counts",
+        "sources",
+        "policy_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "algorithm": {"const": "payload-derived-direct-skill-identity-v1"},
+        "placeholder": {"const": "<REDACTED_SKILL_NAME>"},
+        "expected_skill_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["aimwright", "superpowers"],
+          "properties": {
+            "aimwright": {"type": "integer", "minimum": 1},
+            "superpowers": {"type": "integer", "minimum": 1}
+          }
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["aimwright", "superpowers"],
+          "properties": {
+            "aimwright": {"$ref": "#/$defs/identitySource"},
+            "superpowers": {"$ref": "#/$defs/identitySource"}
+          }
+        },
+        "policy_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "bundleRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "content_sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "content_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

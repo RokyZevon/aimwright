@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "evaluator-issued-private-install-attestation",
+  "issued_by": "Aimwright frozen evaluator",
+  "source": "private://RokyZevon/aim-demo",
+  "candidate_commit": "0123456789abcdef0123456789abcdef01234567",
+  "candidate_manifest_sha256": "685c9635a7bf0182b256261ea4a1d14fbf162e985bf36fece8f54b5efa5f8dab",
+  "install_environment": "fresh-codex-home",
+  "install_result": "pass",
+  "result_text": "installed aim-demo from private://RokyZevon/aim-demo at 0123456789abcdef0123456789abcdef01234567 in clean Codex home\n",
+  "result_bytes": 117,
+  "result_sha256": "3a7347ca646fba794c39bc85f6ee47d634c4c6f7e8a1ebef2fff34c2f633e521"
+}

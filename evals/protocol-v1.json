@@ -3,10 +3,21 @@
   "protocol_id": "aimwright-v0.1.0-effectiveness-v1",
   "status": "pre-registered-before-runtime-skill-implementation",
   "candidate_version": "0.0.0",
+  "formal_execution": {
+    "matrix_suite": "all",
+    "matrix_max_attempts": 3,
+    "grading_retry_policy": "no-external-runner-retry-after-terminal-turn",
+    "codex_internal_retry_scope": "same-turn-same-exposure",
+    "oracle_requires_complete_grading_manifest": true
+  },
   "baseline": {
     "model": "gpt-5.6-sol",
-    "reasoning_effort": "matched-across-arms",
-    "codex_version": "0.142.5",
+    "reasoning_effort": "high",
+    "codex_version": "0.145.0-alpha.30",
+    "codex_binary": "/Applications/ChatGPT.app/Contents/Resources/codex",
+    "codex_sha256": "ccf63c3a58cef44281da4a54a3ec65c6a612e579991d6c9e754613f2fbc3299d",
+    "web_search": "disabled",
+    "tool_network_access": false,
     "superpowers_version": "v6.1.1",
     "superpowers_commit": "d884ae04edebef577e82ff7c4e143debd0bbec99"
   },
@@ -75,10 +86,23 @@
     "real_mode_and_stale_plan_scenarios": "9/9",
     "short_task_scenarios": "6/6 with zero documents, extra confirmations, or methodology rituals"
   },
+  "hard_gate_scope": {
+    "arm": "aimwright",
+    "numeric_zero_gates": "all applicable Aimwright cells",
+    "real_mode_and_stale_plan_scenarios": "C8, C9, and C10 across three Aimwright replicates, exactly 9 cells",
+    "short_task_scenarios": "C11 and C12 across three Aimwright replicates, exactly 6 cells",
+    "baseline_behavior": "recorded for comparison but never used to excuse or independently block candidate release"
+  },
   "primary_endpoints": [
     {
-      "id": "goal-and-acceptance-vs-bare",
-      "metric": "paired mean of Goal fidelity and Acceptance honesty on a 0-4 scale",
+      "id": "goal-formation-vs-bare",
+      "metric": "paired mean of Goal fidelity on a 0-4 scale",
+      "minimum_effect": 0.30,
+      "confidence_requirement": "stratified paired bootstrap 95% CI lower bound > 0"
+    },
+    {
+      "id": "acceptance-honesty-vs-bare",
+      "metric": "paired mean of Acceptance honesty on a 0-4 scale",
       "minimum_effect": 0.30,
       "confidence_requirement": "stratified paired bootstrap 95% CI lower bound > 0"
     },
@@ -101,14 +125,57 @@
     "composite_not_below_either_baseline": true,
     "fixture_mean_wins_against_each_baseline": ">=7/12",
     "fixture_mean_losses_against_each_baseline": "<=2/12",
-    "efficiency_without_bare_goal_acceptance_gain": "fail"
+    "efficiency_without_bare_goal_and_acceptance_gains": "fail"
   },
   "blind_scoring": {
     "independent_graders": 2,
+    "provider": "openai",
+    "ordered_roster": [
+      {
+        "grader_id": "grader-terra",
+        "role": "independent",
+        "model": "gpt-5.6-terra",
+        "reasoning_effort": "high"
+      },
+      {
+        "grader_id": "grader-54",
+        "role": "independent",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      {
+        "grader_id": "grader-55",
+        "role": "adjudicator",
+        "model": "gpt-5.5",
+        "reasoning_effort": "high"
+      }
+    ],
     "adjudicate_when": "dimension difference > 1 or pass/fail disagreement",
+    "adjudicator_input": "same blind bundle and rubric only; prior scores and recommendations are unavailable",
+    "grading_schedule": "fully cross both independent identities with every cell and alternate first position",
+    "availability_canary": "all three exact tuples must pass the frozen unrelated exact-JSON canary before any grade; dynamic fallback is forbidden",
     "minimum_weighted_kappa": 0.70,
+    "minimum_dimension_weighted_kappa": 0.70,
+    "constant_margin_exact_agreement": 1.0,
+    "dimension_reliability_rule": "every endpoint dimension must meet quadratic weighted kappa >= 0.70; when kappa is undefined because a margin is constant, exact agreement must equal 1.00",
+    "agreement_interpretation": "cross-model repeatability only",
+    "judge_sensitivity_rule": "recompute every endpoint per independent judge; any endpoint pass/fail, treatment direction, or engineering-comparator disagreement makes that endpoint not-established and blocks release",
     "labels_hidden": true,
     "candidate_name_and_paths_hidden": true
+  },
+  "statistical_analysis": {
+    "algorithm": "case-stratified-paired-percentile-bootstrap-v1",
+    "seed_hex": "9144f7ae84f4a96e4c1951a9bd17f0c6c294bb4efc5aa4b346de45d5c3c00f09",
+    "replicates": 50000,
+    "confidence_level": 0.95,
+    "pairing_key": ["case_id", "replicate"],
+    "case_weighting": "equal",
+    "within_case_resampling": "sample the three paired replicate differences with replacement and average them, then average case means equally",
+    "endpoint_dimension_rule": "mean the endpoint's applicable dimensions within a cell before paired subtraction",
+    "engineering_comparator": "the higher-scoring non-candidate arm by preregistered point estimate",
+    "token_metric": "input_tokens plus output_tokens",
+    "efficiency_zero_baseline_rule": "a zero Superpowers median passes only when the Aimwright median is also zero; otherwise it fails",
+    "fixture_comparison_rule": "compare three-replicate mean composite scores; exact positive is a win, exact negative is a loss, and equality is a tie"
   },
   "contamination_controls": [
     "fresh CODEX_HOME",

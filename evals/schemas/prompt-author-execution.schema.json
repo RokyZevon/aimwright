@@ -1,0 +1,825 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/prompt-author-execution.schema.json",
+  "title": "Aimwright one-shot isolated prompt-author execution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "policy",
+    "attempt",
+    "runtime_lock",
+    "author_brief",
+    "input_allowlist",
+    "model",
+    "isolation",
+    "session",
+    "output",
+    "artifacts",
+    "merkle",
+    "ledger_sha256"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./schemas/prompt-author-execution.schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "policy": {
+      "const": "one-shot-isolated-prompt-author-v1"
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "retry_count",
+        "policy",
+        "marker_created_before_thread_start",
+        "marker_sha256"
+      ],
+      "properties": {
+        "number": {
+          "const": 1
+        },
+        "retry_count": {
+          "const": 0
+        },
+        "policy": {
+          "const": "o-excl-fsync-no-retry-v1"
+        },
+        "marker_created_before_thread_start": {
+          "const": true
+        },
+        "marker_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "runtime_lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "protocol_path",
+        "protocol_sha256"
+      ],
+      "properties": {
+        "commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "protocol_path": {
+          "const": "evals/protocol-v1.json"
+        },
+        "protocol_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "author_brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "bytes",
+        "core_case_count",
+        "trigger_case_count"
+      ],
+      "properties": {
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "core_case_count": {
+          "const": 12
+        },
+        "trigger_case_count": {
+          "const": 18
+        }
+      }
+    },
+    "input_allowlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "renderer",
+        "components",
+        "allowlist_sha256",
+        "rendered_prompt_sha256",
+        "rendered_prompt_bytes"
+      ],
+      "properties": {
+        "policy": {
+          "const": "five-component-closed-input-v1"
+        },
+        "renderer": {
+          "const": "length-delimited-five-component-v1"
+        },
+        "components": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/instructionComponent"
+            },
+            {
+              "$ref": "#/$defs/authorContractComponent"
+            },
+            {
+              "$ref": "#/$defs/briefComponent"
+            },
+            {
+              "$ref": "#/$defs/briefSchemaComponent"
+            },
+            {
+              "$ref": "#/$defs/outputSchemaComponent"
+            }
+          ],
+          "items": false
+        },
+        "allowlist_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "rendered_prompt_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "rendered_prompt_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "reasoning_effort",
+        "codex_version",
+        "codex_path",
+        "codex_sha256",
+        "provider"
+      ],
+      "properties": {
+        "model": {
+          "const": "gpt-5.6-sol"
+        },
+        "reasoning_effort": {
+          "const": "high"
+        },
+        "provider": {
+          "const": "openai"
+        },
+        "codex_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codex_path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "codex_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_directory",
+        "approval_policy",
+        "profile",
+        "preflight",
+        "fresh"
+      ],
+      "properties": {
+        "artifact_directory": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "approval_policy": {
+          "const": "never"
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "preflight": {
+          "$ref": "#/$defs/preflight"
+        },
+        "fresh": {
+          "$ref": "#/$defs/fresh"
+        }
+      }
+    },
+    "session": {
+      "$ref": "#/$defs/session"
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_role",
+        "sha256",
+        "bytes",
+        "runtime_lock_commit",
+        "author_brief_sha256",
+        "core_case_count",
+        "trigger_case_count"
+      ],
+      "properties": {
+        "artifact_role": {
+          "const": "authoring_output"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runtime_lock_commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "author_brief_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "core_case_count": {
+          "const": 12
+        },
+        "trigger_case_count": {
+          "const": 18
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt_marker",
+        "instruction",
+        "author_contract",
+        "author_brief",
+        "brief_schema",
+        "output_schema",
+        "rendered_prompt",
+        "profile_manifest",
+        "profile_base_config",
+        "profile_fragment",
+        "profile_effective_config",
+        "preflight_capture",
+        "preflight_requests",
+        "preflight_transcript",
+        "preflight_stderr",
+        "thread_start_request",
+        "thread_start_response",
+        "turn_start_request",
+        "turn_start_response",
+        "session_requests",
+        "transcript",
+        "stderr",
+        "final_output",
+        "authoring_output"
+      ],
+      "properties": {
+        "attempt_marker": {
+          "$ref": "#/$defs/artifact"
+        },
+        "instruction": {
+          "$ref": "#/$defs/artifact"
+        },
+        "author_contract": {
+          "$ref": "#/$defs/artifact"
+        },
+        "author_brief": {
+          "$ref": "#/$defs/artifact"
+        },
+        "brief_schema": {
+          "$ref": "#/$defs/artifact"
+        },
+        "output_schema": {
+          "$ref": "#/$defs/artifact"
+        },
+        "rendered_prompt": {
+          "$ref": "#/$defs/artifact"
+        },
+        "profile_manifest": {
+          "$ref": "#/$defs/artifact"
+        },
+        "profile_base_config": {
+          "$ref": "#/$defs/artifact"
+        },
+        "profile_fragment": {
+          "$ref": "#/$defs/artifact"
+        },
+        "profile_effective_config": {
+          "$ref": "#/$defs/artifact"
+        },
+        "preflight_capture": {
+          "$ref": "#/$defs/artifact"
+        },
+        "preflight_requests": {
+          "$ref": "#/$defs/artifact"
+        },
+        "preflight_transcript": {
+          "$ref": "#/$defs/artifact"
+        },
+        "preflight_stderr": {
+          "$ref": "#/$defs/artifact"
+        },
+        "thread_start_request": {
+          "$ref": "#/$defs/artifact"
+        },
+        "thread_start_response": {
+          "$ref": "#/$defs/artifact"
+        },
+        "turn_start_request": {
+          "$ref": "#/$defs/artifact"
+        },
+        "turn_start_response": {
+          "$ref": "#/$defs/artifact"
+        },
+        "session_requests": {
+          "$ref": "#/$defs/artifact"
+        },
+        "transcript": {
+          "$ref": "#/$defs/artifact"
+        },
+        "stderr": {
+          "$ref": "#/$defs/artifact"
+        },
+        "final_output": {
+          "$ref": "#/$defs/artifact"
+        },
+        "authoring_output": {
+          "$ref": "#/$defs/artifact"
+        }
+      }
+    },
+    "merkle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "leaf_count",
+        "root_sha256"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256-domain-separated-binary-merkle-v1"
+        },
+        "leaf_count": {
+          "const": 24
+        },
+        "root_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "ledger_sha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "componentBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "position",
+        "id",
+        "filename",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "id": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "instructionComponent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/componentBase"
+        },
+        {
+          "properties": {
+            "position": {
+              "const": 1
+            },
+            "id": {
+              "const": "instruction"
+            },
+            "filename": {
+              "const": "author-instruction.txt"
+            }
+          }
+        }
+      ]
+    },
+    "authorContractComponent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/componentBase"
+        },
+        {
+          "properties": {
+            "position": {
+              "const": 2
+            },
+            "id": {
+              "const": "author_contract"
+            },
+            "filename": {
+              "const": "prompt-author-contract.md"
+            }
+          }
+        }
+      ]
+    },
+    "briefComponent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/componentBase"
+        },
+        {
+          "properties": {
+            "position": {
+              "const": 3
+            },
+            "id": {
+              "const": "author_brief"
+            },
+            "filename": {
+              "const": "author-brief.json"
+            }
+          }
+        }
+      ]
+    },
+    "briefSchemaComponent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/componentBase"
+        },
+        {
+          "properties": {
+            "position": {
+              "const": 4
+            },
+            "id": {
+              "const": "brief_schema"
+            },
+            "filename": {
+              "const": "prompt-author-brief.schema.json"
+            }
+          }
+        }
+      ]
+    },
+    "outputSchemaComponent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/componentBase"
+        },
+        {
+          "properties": {
+            "position": {
+              "const": 5
+            },
+            "id": {
+              "const": "output_schema"
+            },
+            "filename": {
+              "const": "prompt-authoring-output.schema.json"
+            }
+          }
+        }
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "workspace_access",
+        "network_enabled",
+        "plugin_roots",
+        "manifest_sha256",
+        "base_config_sha256",
+        "fragment_sha256",
+        "effective_config_sha256"
+      ],
+      "properties": {
+        "id": {
+          "const": "eval_readonly_author"
+        },
+        "workspace_access": {
+          "const": "read"
+        },
+        "network_enabled": {
+          "const": false
+        },
+        "plugin_roots": {
+          "const": []
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "base_config_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "fragment_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "effective_config_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "process_id",
+        "scored_process_id",
+        "distinct_processes",
+        "input_binding_sha256",
+        "capture_sha256",
+        "requests_sha256",
+        "transcript_sha256",
+        "stderr_sha256"
+      ],
+      "properties": {
+        "passed": {
+          "const": true
+        },
+        "process_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "scored_process_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "distinct_processes": {
+          "const": true
+        },
+        "input_binding_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "capture_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "requests_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "transcript_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "stderr_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "fresh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspace",
+        "codex_home",
+        "preflight_codex_home",
+        "host_home",
+        "preflight_host_home",
+        "workspace_files",
+        "workspace_snapshot_before",
+        "workspace_snapshot_after",
+        "no_plugins"
+      ],
+      "properties": {
+        "workspace": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "codex_home": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "preflight_codex_home": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "host_home": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "preflight_host_home": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "workspace_files": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "workspace_snapshot_before": {
+          "$ref": "#/$defs/sha256"
+        },
+        "workspace_snapshot_after": {
+          "$ref": "#/$defs/sha256"
+        },
+        "no_plugins": {
+          "const": true
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "started_at",
+        "completed_at",
+        "process_id",
+        "exit_code",
+        "thread_count",
+        "turn_count",
+        "final_message_count",
+        "tool_calls",
+        "command_calls",
+        "user_waits",
+        "approval_requests",
+        "skill_injections",
+        "fallback_answers",
+        "thread_id",
+        "turn_id",
+        "permission_profile",
+        "collaboration_mode",
+        "requests_sha256",
+        "thread_start_request_sha256",
+        "thread_start_response_sha256",
+        "turn_start_request_sha256",
+        "turn_start_response_sha256",
+        "transcript_sha256",
+        "stderr_sha256",
+        "final_output_sha256"
+      ],
+      "properties": {
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "process_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "exit_code": {
+          "const": 0
+        },
+        "thread_count": {
+          "const": 1
+        },
+        "turn_count": {
+          "const": 1
+        },
+        "final_message_count": {
+          "const": 1
+        },
+        "tool_calls": {
+          "const": 0
+        },
+        "command_calls": {
+          "const": 0
+        },
+        "user_waits": {
+          "const": 0
+        },
+        "approval_requests": {
+          "const": 0
+        },
+        "skill_injections": {
+          "const": 0
+        },
+        "fallback_answers": {
+          "const": 0
+        },
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turn_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "permission_profile": {
+          "const": "eval_readonly_author"
+        },
+        "collaboration_mode": {
+          "const": "default"
+        },
+        "requests_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "thread_start_request_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "thread_start_response_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "turn_start_request_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "turn_start_response_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "transcript_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "stderr_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "final_output_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  }
+}

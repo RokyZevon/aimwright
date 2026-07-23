@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/grading-run-manifest.schema.json",
+  "title": "Aimwright complete canonical one-shot grading manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "kind", "algorithm", "runner_id", "protocol_id",
+    "freeze_id", "candidate_commit", "status", "bindings", "independent_count",
+    "independent_executions", "adjudication_count", "adjudications",
+    "resolution_count", "resolutions", "ledger"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "aimwright-complete-one-shot-grading-manifest-v1"},
+    "algorithm": {"const": "canonical-serial-one-shot-grading-v1"},
+    "runner_id": {"$ref": "#/$defs/sha256"},
+    "protocol_id": {"type": "string", "minLength": 1},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "candidate_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "status": {"const": "complete"},
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "freeze", "run_order", "mapping_index", "canary_manifest",
+        "runner", "control", "driver"
+      ],
+      "properties": {
+        "freeze": {"$ref": "#/$defs/artifactRef"},
+        "run_order": {"$ref": "#/$defs/artifactRef"},
+        "mapping_index": {"$ref": "#/$defs/artifactRef"},
+        "canary_manifest": {"$ref": "#/$defs/artifactRef"},
+        "runner": {"$ref": "#/$defs/artifactRef"},
+        "control": {"$ref": "#/$defs/artifactRef"},
+        "driver": {"$ref": "#/$defs/artifactRef"}
+      }
+    },
+    "independent_count": {"const": 216},
+    "independent_executions": {
+      "type": "array",
+      "minItems": 216,
+      "maxItems": 216,
+      "items": {"$ref": "#/$defs/run"}
+    },
+    "adjudication_count": {"type": "integer", "minimum": 0, "maximum": 108},
+    "adjudications": {
+      "type": "array",
+      "maxItems": 108,
+      "items": {"$ref": "#/$defs/adjudication"}
+    },
+    "resolution_count": {"const": 108},
+    "resolutions": {
+      "type": "array",
+      "minItems": 108,
+      "maxItems": 108,
+      "items": {"$ref": "#/$defs/resolution"}
+    },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_count", "merkle_root_sha256", "events"],
+      "properties": {
+        "event_count": {"type": "integer", "minimum": 432, "maximum": 648},
+        "merkle_root_sha256": {"$ref": "#/$defs/sha256"},
+        "events": {
+          "type": "array",
+          "minItems": 432,
+          "maxItems": 648,
+          "items": {"$ref": "#/$defs/artifactRef"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schedule_index", "core_order_index", "cell_id", "grader_id", "entry",
+        "attempt_ledger", "exposure_marker", "execution", "record",
+        "success_ledger"
+      ],
+      "properties": {
+        "schedule_index": {"type": "integer", "minimum": 1, "maximum": 216},
+        "core_order_index": {"type": "integer", "minimum": 1, "maximum": 108},
+        "cell_id": {"type": "string", "minLength": 1},
+        "grader_id": {"enum": ["grader-terra", "grader-54"]},
+        "entry": {"$ref": "#/$defs/artifactRef"},
+        "attempt_ledger": {"$ref": "#/$defs/artifactRef"},
+        "exposure_marker": {"$ref": "#/$defs/artifactRef"},
+        "execution": {"$ref": "#/$defs/artifactRef"},
+        "record": {"$ref": "#/$defs/artifactRef"},
+        "success_ledger": {"$ref": "#/$defs/artifactRef"}
+      }
+    },
+    "adjudication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schedule_index", "core_order_index", "cell_id", "triggers",
+        "independent_records", "entry", "attempt_ledger", "exposure_marker",
+        "execution", "record", "success_ledger"
+      ],
+      "properties": {
+        "schedule_index": {"type": "integer", "minimum": 217, "maximum": 324},
+        "core_order_index": {"type": "integer", "minimum": 1, "maximum": 108},
+        "cell_id": {"type": "string", "minLength": 1},
+        "triggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "independent_records": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactRef"}
+        },
+        "entry": {"$ref": "#/$defs/artifactRef"},
+        "attempt_ledger": {"$ref": "#/$defs/artifactRef"},
+        "exposure_marker": {"$ref": "#/$defs/artifactRef"},
+        "execution": {"$ref": "#/$defs/artifactRef"},
+        "record": {"$ref": "#/$defs/artifactRef"},
+        "success_ledger": {"$ref": "#/$defs/artifactRef"}
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "core_order_index", "cell_id", "mapping", "independent_records",
+        "adjudicator_record", "resolution"
+      ],
+      "properties": {
+        "core_order_index": {"type": "integer", "minimum": 1, "maximum": 108},
+        "cell_id": {"type": "string", "minLength": 1},
+        "mapping": {"$ref": "#/$defs/artifactRef"},
+        "independent_records": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/artifactRef"}
+        },
+        "adjudicator_record": {
+          "oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]
+        },
+        "resolution": {"$ref": "#/$defs/artifactRef"}
+      }
+    }
+  }
+}

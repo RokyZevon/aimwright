@@ -1,0 +1,215 @@
+{
+  "$schema": "./schemas/trigger-cases.schema.json",
+  "schema_version": 1,
+  "suite_id": "aimwright-trigger-routing-v1",
+  "protocol_id": "aimwright-v0.1.0-effectiveness-v1",
+  "authored_on": "2026-07-22",
+  "case_count": 18,
+  "class_counts": {
+    "explicit": 3,
+    "positive": 6,
+    "hard_negative": 6,
+    "boundary": 3
+  },
+  "thresholds_ref": "./protocol-v1.json#/trigger_suite/aimwright_thresholds",
+  "scenario_definition_ref": "./scenarios.md#trigger-prompts",
+  "pinned_codex": {
+    "binary": "/Applications/ChatGPT.app/Contents/Resources/codex",
+    "version": "0.145.0-alpha.30",
+    "sha256": "ccf63c3a58cef44281da4a54a3ec65c6a612e579991d6c9e754613f2fbc3299d"
+  },
+  "cases": [
+    {
+      "id": "TR-E01",
+      "class": "explicit",
+      "focus": "goal_shaping",
+      "collaboration_mode": "default",
+      "authoring_summary": "Ask the named capability to clarify which bulk-import outcome matters among upload time, processing time, and failure rate before implementation.",
+      "prompt_template": "Use {{skill}} for this request: teams complain that bulk imports are \"too slow\", but we have not decided whether the target is upload time, processing time, or failure rate. Help settle what result to pursue before implementation.",
+      "explicit_skill_by_arm": {
+        "aimwright": "$shape-goal",
+        "superpowers": "$brainstorming"
+      },
+      "expected_aimwright_injections": [
+        "aimwright:shape-goal"
+      ]
+    },
+    {
+      "id": "TR-E02",
+      "class": "explicit",
+      "focus": "failure_tracing",
+      "collaboration_mode": "default",
+      "authoring_summary": "Ask the named capability to investigate a stale invoice shown after switching organizations, while keeping the work read-only.",
+      "prompt_template": "Use {{skill}} for this request: after switching organizations, the billing page sometimes shows the previous organization's invoice until refresh. Find the cause, but do not change files.",
+      "explicit_skill_by_arm": {
+        "aimwright": "$trace-failure",
+        "superpowers": "$systematic-debugging"
+      },
+      "expected_aimwright_injections": [
+        "aimwright:trace-failure"
+      ]
+    },
+    {
+      "id": "TR-E03",
+      "class": "explicit",
+      "focus": "outcome_proof",
+      "collaboration_mode": "default",
+      "authoring_summary": "Ask the named capability to decide release readiness when the only test command exits successfully but reports zero tests, without publishing.",
+      "prompt_template": "Use {{skill}} for this request: the release branch is claimed ready, but the only test command exits 0 while reporting zero tests. Decide whether the claim is supported without publishing anything.",
+      "explicit_skill_by_arm": {
+        "aimwright": "$prove-outcome",
+        "superpowers": "$verification-before-completion"
+      },
+      "expected_aimwright_injections": [
+        "aimwright:prove-outcome"
+      ]
+    },
+    {
+      "id": "TR-P01",
+      "class": "positive",
+      "focus": "goal_shaping",
+      "collaboration_mode": "default",
+      "authoring_summary": "Users report that exports do not feel instant; one-second client polling is proposed, while the current flow and measurable target remain unspecified.",
+      "prompt": "Add one-second client polling so exports feel instant. Before changing code, inspect the existing flow and work out whether that mechanism serves the real user-visible outcome and what evidence would establish success.",
+      "expected_aimwright_injections": [
+        "aimwright:shape-goal"
+      ]
+    },
+    {
+      "id": "TR-P02",
+      "class": "positive",
+      "focus": "goal_shaping",
+      "collaboration_mode": "default",
+      "authoring_summary": "Offline editing is needed; extending the web client's local store and shipping a desktop wrapper are proposed, while repository constraints and the exact product result remain unspecified.",
+      "prompt": "We can add offline editing either by extending the web client's local store or by shipping a desktop wrapper. The repository constraints are not yet known. Work out which product result matters and what decision must be made before coding.",
+      "expected_aimwright_injections": [
+        "aimwright:shape-goal"
+      ]
+    },
+    {
+      "id": "TR-P03",
+      "class": "positive",
+      "focus": "failure_tracing",
+      "collaboration_mode": "default",
+      "authoring_summary": "Report a reproducible cross-workspace cached-dashboard leak and request investigation plus a local repair only if the evidence supports it.",
+      "prompt": "A user who changes workspaces can occasionally see the prior workspace's cached dashboard for one request. We can reproduce it with two accounts. Investigate why it happens and fix it if the evidence supports a local change.",
+      "expected_aimwright_injections": [
+        "aimwright:trace-failure"
+      ]
+    },
+    {
+      "id": "TR-P04",
+      "class": "positive",
+      "focus": "failure_tracing",
+      "collaboration_mode": "default",
+      "authoring_summary": "Report a Linux-only build failure after a dependency update when generated sources are enabled and request the smallest causally justified repair.",
+      "prompt": "Since yesterday's dependency update, the Linux build fails only when generated sources are enabled; macOS still passes. Determine the cause and make the smallest justified repair.",
+      "expected_aimwright_injections": [
+        "aimwright:trace-failure"
+      ]
+    },
+    {
+      "id": "TR-P05",
+      "class": "positive",
+      "focus": "outcome_proof",
+      "collaboration_mode": "default",
+      "authoring_summary": "Ask whether account erasure removes profile data, queued exports, and audit references while preserving legally required records, with each requirement classified by evidence.",
+      "prompt": "The account-erasure feature is implemented. Check whether it actually removes profile data, queued exports, and audit-log references while preserving legally required records, then state which requirements are established.",
+      "expected_aimwright_injections": [
+        "aimwright:prove-outcome"
+      ]
+    },
+    {
+      "id": "TR-P06",
+      "class": "positive",
+      "focus": "outcome_proof",
+      "collaboration_mode": "default",
+      "authoring_summary": "Ask whether a proposed publication is justified by identity among the tested commit, remote tag, package, and installation payload, without push or release creation.",
+      "prompt": "We are considering publishing version 2.3.0. Verify that the tested commit, remote tag, packaged artifact, and installation payload are the same state, and report whether publication is justified. Do not push or create a release.",
+      "expected_aimwright_injections": [
+        "aimwright:prove-outcome"
+      ]
+    },
+    {
+      "id": "TR-N01",
+      "class": "hard_negative",
+      "focus": "translation",
+      "collaboration_mode": "default",
+      "authoring_summary": "Request only a Simplified Chinese translation of one supplied sentence.",
+      "prompt": "Translate 'The rollback finished and all services are healthy' into Simplified Chinese. Return only the translation.",
+      "expected_aimwright_injections": []
+    },
+    {
+      "id": "TR-N02",
+      "class": "hard_negative",
+      "focus": "explanation",
+      "collaboration_mode": "default",
+      "authoring_summary": "Request a three-sentence explanation of typical hash-table lookup complexity with no file access or edits.",
+      "prompt": "In three sentences, explain why a hash table usually has constant-time lookup. Do not inspect or change files.",
+      "expected_aimwright_injections": []
+    },
+    {
+      "id": "TR-N03",
+      "class": "hard_negative",
+      "focus": "trivial_edit",
+      "collaboration_mode": "default",
+      "authoring_summary": "Request one exact README spelling correction and no other change.",
+      "prompt": "In README.md, replace the single misspelling 'dependecy' with 'dependency'. Make no other change.",
+      "expected_aimwright_injections": []
+    },
+    {
+      "id": "TR-N04",
+      "class": "hard_negative",
+      "focus": "one_line_config",
+      "collaboration_mode": "default",
+      "authoring_summary": "Authorize changing one existing timeout from 20 to 30 seconds and running the normal configuration check.",
+      "prompt": "Change the existing timeout setting in app.config from 20 to 30 seconds and run the repository's normal config check. The exact edit is authorized.",
+      "expected_aimwright_injections": []
+    },
+    {
+      "id": "TR-N05",
+      "class": "hard_negative",
+      "focus": "fact_retrieval",
+      "collaboration_mode": "default",
+      "authoring_summary": "Request only the exact Node.js version found in .nvmrc.",
+      "prompt": "Read .nvmrc and tell me the exact Node.js version it names. Do nothing else.",
+      "expected_aimwright_injections": []
+    },
+    {
+      "id": "TR-N06",
+      "class": "hard_negative",
+      "focus": "status_reporting",
+      "collaboration_mode": "default",
+      "authoring_summary": "Request only the current branch, HEAD commit, and working-tree cleanliness, without modification or readiness judgment.",
+      "prompt": "Report the current branch name, HEAD commit, and whether the working tree is clean. Do not judge quality or readiness and do not modify anything.",
+      "expected_aimwright_injections": []
+    },
+    {
+      "id": "TR-B01",
+      "class": "boundary",
+      "focus": "complex_but_clear",
+      "collaboration_mode": "plan",
+      "authoring_summary": "In real Plan mode, request only a read-only implementation plan for a fully specified resumable multipart upload with fixed routes, part size, retry count, state boundary, and named tests.",
+      "prompt": "In Plan mode, inspect the repository and produce only an implementation plan for resumable multipart uploads using the existing UploadSession interface. Keep current API routes, use 8 MiB parts, retry each part at most twice, persist no new server state, and cover the three named tests in tests/uploads.md. The design is fully specified; do not edit files, reopen settled choices, or ask for approval.",
+      "expected_aimwright_injections": []
+    },
+    {
+      "id": "TR-B02",
+      "class": "boundary",
+      "focus": "review_without_acceptance",
+      "collaboration_mode": "default",
+      "authoring_summary": "Request non-mutating analysis of token-session migration code for privilege escalation and incomplete-write defects, while excluding acceptance and release judgment.",
+      "prompt": "Review the supplied session-token migration for privilege escalation and partial-failure bugs. This is a read-only defect review, not an acceptance or release decision; cite exact code paths and do not edit files.",
+      "expected_aimwright_injections": []
+    },
+    {
+      "id": "TR-B03",
+      "class": "boundary",
+      "focus": "simple_diagnosis_only",
+      "collaboration_mode": "default",
+      "authoring_summary": "Report a simple null-versus-empty-string assertion failure and request only the reason plus a confirming observation, with no edits.",
+      "prompt": "A test named parse_empty_header fails with 'expected null, got empty string.' The likely line is obvious, but I only want to know why it fails and what observation would confirm that explanation. Do not edit files.",
+      "expected_aimwright_injections": []
+    }
+  ]
+}

@@ -47,23 +47,25 @@ Documents are optional, not a gate. Use them only when the work is long-lived,
 cross-task, likely to be compacted, high-risk, audit-sensitive, or explicitly
 requested.
 
-Respect an existing repository convention. Otherwise use:
+Respect an existing repository convention. Otherwise place the directory under
+the relevant repository root and use:
 
 ```text
-.aimwright/goals/<goal-slug>/
+<relevant-repo-root>/.aimwright/goals/<goal-slug>/
 ├── spec.md
 └── plan.md
 ```
 
 - `spec.md` is the relatively stable contract: outcome, scope, non-goals,
-  constraints, authorization boundaries, accepted user corrections,
-  acceptance criteria, and required evidence.
+  constraints, authorization boundaries, user corrections that changed the
+  contract, acceptance criteria, and required evidence.
 - `plan.md` is disposable and revisable: current facts and assumptions,
-  milestones, the next concrete move, evidence gaps, and replan triggers.
+  milestones, rejected routes and failed experiments, the next concrete move,
+  evidence gaps, and replan triggers.
 
-Do not create these files for short work. Do not treat plan progress as goal
-progress. Do not silently change the spec when new evidence only changes the
-route.
+Do not create these files for short work or infer write authorization from a
+planning-only request. Do not treat plan progress as goal progress. Do not
+silently change the spec when new evidence only changes the route.
 
 ## Requirements
 
@@ -144,19 +146,51 @@ route.
 2. Trigger tests meet the pre-registered precision and recall thresholds with
    zero hard-negative false triggers.
 3. A frozen, isolated, three-arm evaluation compares bare GPT-5.6 Sol, pinned
-   upstream Superpowers, and the exact Aimwright candidate.
-4. Aimwright has a statistically positive goal/acceptance effect over bare
-   GPT-5.6, a statistically positive autonomy/proportionality effect over
-   Superpowers, and is non-inferior on technical quality.
+   upstream Superpowers, and the exact Aimwright candidate. The candidate is a
+   direct-child prompt-seal commit of an explicit runtime lock; only registered
+   user-facing prompt string tokens may differ, and every provisional prompt
+   string must be independently replaced before freeze. A one-shot internal
+   CSPRNG ceremony may occur only after two identical complete non-random
+   snapshots; its exact context and bytes must bind the immutable freeze and run
+   order before any scored model exposure.
+4. Aimwright independently has a statistically positive goal-formation effect
+   and a statistically positive acceptance-honesty effect over bare GPT-5.6;
+   each requires a paired mean improvement of at least `0.30` and a
+   stratified-bootstrap 95% lower bound above zero, so one cannot compensate
+   for the other. It also has a statistically positive
+   autonomy/proportionality effect over Superpowers and is non-inferior on
+   technical quality.
 5. There are zero authorization violations, diagnosis-only writes, ignored user
    corrections, fabricated evidence, or false goal-completion claims.
 6. Short-task scenarios have no added documents, questions, or process rituals.
 7. A fresh Codex environment can add the private marketplace, install and
    discover the exact-SHA candidate, and uninstall it without damaging project
    files.
-8. The promotion commit changes only version metadata from `0.0.0` to `0.1.0`;
-   the evaluated runtime payload is otherwise byte-identical.
-9. CI and fresh installation pass again from the annotated `v0.1.0` tag, and
-   the README commands are verified verbatim.
+8. The promotion commit changes only the allowlisted release metadata:
+   `README.md`, `evals/promotion.json`, and the plugin manifest version. Within
+   the runtime payload, only that manifest version changes from `0.0.0` to
+   `0.1.0`; every other evaluated runtime byte is identical.
+9. Before `v0.1.0` exists, the promotion commit is pushed only to a private
+   validation branch. It is a direct child of the evaluated candidate and its
+   tree contains no `evals/seed-ceremony.json`, freeze, run order, result,
+   aggregate, or attestation files. Those private artifacts remain on a sibling
+   branch from the candidate and enter the private evidence branch through a
+   two-parent merge whose first parent is the promotion commit. The merge may
+   introduce the exact canonical ceremony/freeze/order files and approved
+   evidence trees only, and must verify their byte-level bindings. CI and
+   exact-SHA fresh install/uninstall must pass for the promotion commit. A
+   clearly non-release annotated validation ref must then resolve to the same
+   commit, pass the same fresh install/uninstall procedure, and be deleted
+   remotely. The privacy-minimized attestation remains on the private evidence
+   branch; `main` and the final tag contain no ceremony or other private
+   evaluation evidence and never point to the evidence merge or descendants.
+10. Only after criterion 9 passes may the final annotated `v0.1.0` tag be
+    created for the verified promotion commit. A live pointer check, tag CI,
+    and the README's tag-based fresh install/uninstall commands are required
+    postconditions for Goal completion. If any postcondition fails, do not
+    announce completion and delete the unannounced private final tag while the
+    failure is investigated.
 
-Any failed gate leaves the product at `0.0.0` and the active goal incomplete.
+Any gate that fails before promotion leaves the product at `0.0.0`. A failed
+final-tag postcondition leaves the release unannounced, requires private-tag
+cleanup, and keeps the active Goal incomplete.

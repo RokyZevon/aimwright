@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/pre-release-attestation.schema.json",
+  "title": "Aimwright v0.1.0 private pre-release attestation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema", "schema_version", "protocol_id", "freeze_id",
+    "candidate_commit", "promotion_commit", "release_version",
+    "promotion_runtime_sha256", "evidence"
+  ],
+  "properties": {
+    "$schema": {"const": "../schemas/pre-release-attestation.schema.json"},
+    "schema_version": {"const": 1},
+    "protocol_id": {"const": "aimwright-v0.1.0-effectiveness-v1"},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "candidate_commit": {"$ref": "#/$defs/commit"},
+    "promotion_commit": {"$ref": "#/$defs/commit"},
+    "release_version": {"const": "0.1.0"},
+    "promotion_runtime_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "promotion_installation", "promotion_ci",
+        "validation_ref_installation", "validation_ref_lifecycle"
+      ],
+      "properties": {
+        "promotion_installation": {"$ref": "#/$defs/artifactRef"},
+        "promotion_ci": {"$ref": "#/$defs/artifactRef"},
+        "validation_ref_installation": {"$ref": "#/$defs/artifactRef"},
+        "validation_ref_lifecycle": {"$ref": "#/$defs/artifactRef"}
+      }
+    }
+  },
+  "$defs": {
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

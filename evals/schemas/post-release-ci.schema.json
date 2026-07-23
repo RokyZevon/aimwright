@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/post-release-ci.schema.json",
+  "title": "Aimwright final-tag GitHub Actions evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "protocol_id", "freeze_id", "promotion_commit",
+    "subject_kind", "subject_version", "tag_name", "provider", "repository",
+    "repository_visibility", "workflow_path", "workflow_sha256", "run_id",
+    "run_attempt", "head_sha", "conclusion", "checks", "github_api",
+    "run_url", "captured_at"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "protocol_id": {"const": "aimwright-v0.1.0-effectiveness-v1"},
+    "freeze_id": {"$ref": "#/$defs/sha256"},
+    "promotion_commit": {"$ref": "#/$defs/commit"},
+    "subject_kind": {"const": "release-tag"},
+    "subject_version": {"const": "0.1.0"},
+    "tag_name": {"const": "v0.1.0"},
+    "provider": {"const": "github-actions"},
+    "repository": {"const": "RokyZevon/aimwright"},
+    "repository_visibility": {"const": "private"},
+    "workflow_path": {"const": ".github/workflows/validate.yml"},
+    "workflow_sha256": {"$ref": "#/$defs/sha256"},
+    "run_id": {"type": "integer", "minimum": 1},
+    "run_attempt": {"type": "integer", "minimum": 1},
+    "head_sha": {"$ref": "#/$defs/commit"},
+    "conclusion": {"const": "success"},
+    "checks": {
+      "type": "array", "minItems": 7, "maxItems": 7,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "conclusion"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "conclusion": {"const": "success"}
+        }
+      }
+    },
+    "github_api": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repository", "run", "check_suites", "jobs"],
+      "properties": {
+        "repository": {"$ref": "#/$defs/artifactRef"},
+        "run": {"$ref": "#/$defs/artifactRef"},
+        "check_suites": {"$ref": "#/$defs/artifactRef"},
+        "jobs": {"$ref": "#/$defs/artifactRef"}
+      }
+    },
+    "run_url": {"type": "string", "minLength": 1},
+    "captured_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifactRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

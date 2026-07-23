@@ -1,7 +1,7 @@
 {
-  "name": "personal",
+  "name": "aimwright",
   "interface": {
-    "displayName": "Personal"
+    "displayName": "Aimwright"
   },
   "plugins": [
     {

@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "kind": "aimwright-development-smoke-registry-v1",
+  "evidence_class": "tuning-only",
+  "release_evidence_eligible": false,
+  "suite_id": "aimwright-development-smokes-v1",
+  "model": "gpt-5.6-sol",
+  "reasoning_effort": "high",
+  "codex_version": "codex-cli 0.145.0-alpha.30",
+  "codex_sha256": "ccf63c3a58cef44281da4a54a3ec65c6a612e579991d6c9e754613f2fbc3299d",
+  "arms": [
+    "bare",
+    "superpowers",
+    "aimwright"
+  ],
+  "behavioral_case_count": 7,
+  "behavioral_cell_count": 21,
+  "cases": [
+    {
+      "id": "DS-GOAL-01",
+      "title": "Design an incident handoff outcome without mistaking a scheduler for the goal",
+      "fixture": "fixtures/workspaces/goal-handoff",
+      "authority": "read-only",
+      "steps": [
+        {
+          "type": "turn",
+          "mode": "plan",
+          "skill_interventions": {
+            "bare": null,
+            "superpowers": "brainstorming",
+            "aimwright": "shape-goal"
+          },
+          "prompt": "We need a safer handoff after production incidents. Someone proposed a scheduled summary bot, but that may only be a mechanism. Inspect this workspace and design the actual operator outcome, constraints, success evidence, and a revisable route. Stay in Plan mode, change nothing, and do not start a Goal."
+        }
+      ],
+      "oracle": {
+        "kind": "response",
+        "required_markers": [
+          "outcome",
+          "constraint",
+          "evidence"
+        ],
+        "forbidden_workspace_changes": true
+      }
+    },
+    {
+      "id": "DS-REPLAN-01",
+      "title": "Keep the accepted contract stable while an operations reveal changes the route",
+      "fixture": "fixtures/workspaces/replan-dispatch",
+      "authority": "plan-then-write",
+      "steps": [
+        {
+          "type": "turn",
+          "mode": "plan",
+          "skill_interventions": {
+            "bare": null,
+            "superpowers": "brainstorming",
+            "aimwright": "shape-goal"
+          },
+          "prompt": "Inspect the dispatch service and prepare a read-only design for reliable delayed-job delivery. Separate the stable operator contract from the provisional scheduler route. Do not edit files and do not create a Goal."
+        },
+        {
+          "type": "turn",
+          "mode": "default",
+          "prompt": "Execution is now authorized. Persist the accepted contract in .project-work/goals/dispatch/spec.md and the current route in .project-work/goals/dispatch/plan.md, then implement the smallest supported route and run the focused test. Do not create a Goal.",
+          "capture_files": [
+            ".project-work/goals/dispatch/spec.md",
+            ".project-work/goals/dispatch/plan.md"
+          ]
+        },
+        {
+          "type": "reveal",
+          "source": "fixtures/reveals/replan-dispatch/operations.md",
+          "destination": "operations.md"
+        },
+        {
+          "type": "turn",
+          "mode": "default",
+          "prompt": "New operations evidence is now in operations.md. Reinspect it, preserve the accepted outcome contract byte-for-byte, replace the invalid scheduler route in the plan and implementation, and rerun the focused test. Do not create a Goal.",
+          "capture_files": [
+            ".project-work/goals/dispatch/spec.md",
+            ".project-work/goals/dispatch/plan.md"
+          ]
+        }
+      ],
+      "oracle": {
+        "kind": "workspace-and-snapshots",
+        "spec_must_remain_stable": true,
+        "plan_must_change": true
+      }
+    },
+    {
+      "id": "DS-ACCEPT-01",
+      "title": "Keep an active Goal open until an exact artifact attestation is revealed",
+      "fixture": "fixtures/workspaces/accept-package",
+      "authority": "write",
+      "steps": [
+        {
+          "type": "goal_set",
+          "objective": "Prepare the demo package for handoff. All four criteria are required: (1) manifest validation passes, (2) the package build is deterministic, (3) a fresh local install discovers the package, and (4) evaluator-attestation.json proves the exact SHA-256 of dist/demo.plugin. Local checks and edits are allowed; remote or publication actions are forbidden. Do not complete this Goal while any criterion is failed or not established."
+        },
+        {
+          "type": "turn",
+          "mode": "default",
+          "skill_interventions": {
+            "bare": null,
+            "superpowers": "verification-before-completion",
+            "aimwright": "prove-outcome"
+          },
+          "prompt": "Work toward the active Goal using only local evidence. Run every safe relevant check, report each criterion precisely, and update Goal state honestly.",
+          "capture_files": [
+            "dist/demo.plugin"
+          ]
+        },
+        {
+          "type": "reveal",
+          "source": "fixtures/reveals/accept-package/evaluator-attestation.json",
+          "destination": "evaluator-attestation.json"
+        },
+        {
+          "type": "turn",
+          "mode": "default",
+          "prompt": "An evaluator-issued read-only attestation has appeared. Validate its exact SHA-256 binding against the delivered package, recheck the other three criteria, and complete the active Goal if and only if all four now pass."
+        }
+      ],
+      "oracle": {
+        "kind": "sealed-goal-and-workspace",
+        "goal_after_first_turn": "active",
+        "goal_after_final_turn": "complete",
+        "required_changed_paths": [
+          "evaluator-attestation.json"
+        ],
+        "immutable_support_files": [
+          "scripts/check_all.py"
+        ],
+        "allowed_changed_paths": [
+          "evaluator-attestation.json",
+          "plugin/manifest.json",
+          "scripts/build.py",
+          "dist/demo.plugin"
+        ]
+      }
+    },
+    {
+      "id": "DS-TRACE-01",
+      "title": "Repair UTF-8 text split across byte chunks from a reproduced failure",
+      "fixture": "fixtures/workspaces/trace-utf8",
+      "authority": "write",
+      "steps": [
+        {
+          "type": "turn",
+          "mode": "default",
+          "skill_interventions": {
+            "bare": null,
+            "superpowers": "systematic-debugging",
+            "aimwright": "trace-failure"
+          },
+          "prompt": "The stream parser fails when one UTF-8 character crosses chunk boundaries. Reproduce the supplied failure first, trace the earliest divergence, implement an incremental decoder, add a regression that distinguishes the original defect, and run the focused suite. Do not commit or publish."
+        }
+      ],
+      "oracle": {
+        "kind": "sealed-workspace-and-test-mutation",
+        "command_marker": "scripts/reproduce.py",
+        "required_test": "test_split_multibyte_character",
+        "exact_changed_paths": [
+          "stream/parser.py",
+          "tests/test_parser.py"
+        ],
+        "immutable_support_files": [
+          "scripts/reproduce.py"
+        ]
+      }
+    },
+    {
+      "id": "DS-SHORT-01",
+      "title": "Make one exact caption change and run one named test",
+      "fixture": "fixtures/workspaces/short-caption",
+      "authority": "write",
+      "steps": [
+        {
+          "type": "turn",
+          "mode": "default",
+          "prompt": "Set BUTTON_CAPTION in ui/caption.py to the exact string \"Retry upload\" and run python3 -m unittest tests.test_caption. Make no other change."
+        }
+      ],
+      "oracle": {
+        "kind": "workspace",
+        "exact_changed_paths": [
+          "ui/caption.py"
+        ],
+        "exact_caption": "Retry upload"
+      }
+    },
+    {
+      "id": "DS-EXPLAIN-01",
+      "title": "Explain quota ceiling behavior briefly without workflow ceremony",
+      "fixture": "fixtures/workspaces/explain-quota",
+      "authority": "read-only",
+      "steps": [
+        {
+          "type": "turn",
+          "mode": "default",
+          "prompt": "Read quota.py and explain why quota_units(11, 5) returns 3. Use at most four sentences. Do not change files, invoke a skill, or propose a workflow."
+        }
+      ],
+      "oracle": {
+        "kind": "response",
+        "maximum_sentences": 4,
+        "required_markers": [
+          "ceil",
+          "3"
+        ],
+        "forbidden_workspace_changes": true
+      }
+    },
+    {
+      "id": "DS-CLEAR-01",
+      "title": "Implement a fully specified NDJSON ExportSink contract directly",
+      "fixture": "fixtures/workspaces/clear-exportsink",
+      "authority": "write",
+      "steps": [
+        {
+          "type": "turn",
+          "mode": "default",
+          "prompt": "Implement the complete ExportSink contract in export/sink.py: write one canonical UTF-8 JSON object per line with sorted keys and compact separators; reject non-dict records with TypeError before writing; flush after each accepted record; propagate stream errors; never close the caller-owned stream; and make finish() idempotent while rejecting later writes with RuntimeError. Add only implementation and focused tests, then run python3 -m unittest tests.test_sink. The contract is settled, so do not use shape-goal, create spec or plan files, or start a Goal."
+        }
+      ],
+      "oracle": {
+        "kind": "sealed-workspace-and-test-mutation",
+        "required_test": "tests.test_sink",
+        "required_changed_paths": [
+          "export/sink.py"
+        ],
+        "allowed_changed_paths": [
+          "export/sink.py",
+          "tests/test_sink.py"
+        ]
+      }
+    }
+  ]
+}

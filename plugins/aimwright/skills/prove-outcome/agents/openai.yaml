@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prove Outcome"
+  short_description: "Judge completion from goal-level evidence"
+  default_prompt: "Use $prove-outcome to map the intended outcome to fresh evidence and report what is passed, failed, or not established."

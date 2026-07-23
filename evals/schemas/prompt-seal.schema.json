@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RokyZevon/aimwright/evals/schemas/prompt-seal.schema.json",
+  "title": "Aimwright runtime-lock to scored-prompt seal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "policy",
+    "runtime_lock_commit",
+    "prompt_seal_commit",
+    "changed_paths",
+    "source_bindings",
+    "author_brief",
+    "author_execution",
+    "description_sources",
+    "runtime_payload",
+    "registries",
+    "delta_sha256",
+    "record_sha256"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./schemas/prompt-seal.schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "policy": {
+      "const": "runtime-lock-direct-child-prompt-token-bytes-v1"
+    },
+    "runtime_lock_commit": {
+      "$ref": "#/$defs/commit"
+    },
+    "prompt_seal_commit": {
+      "$ref": "#/$defs/commit"
+    },
+    "changed_paths": {
+      "const": [
+        "evals/core-cases.json",
+        "evals/trigger-cases.json"
+      ]
+    },
+    "source_bindings": {
+      "type": "object",
+      "minProperties": 7,
+      "maxProperties": 7,
+      "additionalProperties": {
+        "$ref": "#/$defs/fileBinding"
+      }
+    },
+    "author_brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "core_case_count",
+        "trigger_case_count"
+      ],
+      "properties": {
+        "schema": {
+          "const": "./schemas/prompt-author-brief.schema.json"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "core_case_count": {
+          "const": 12
+        },
+        "trigger_case_count": {
+          "const": 18
+        }
+      }
+    },
+    "author_execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "evidence_path",
+        "ledger_sha256",
+        "runtime_lock_commit",
+        "author_brief_sha256",
+        "input_allowlist_sha256",
+        "rendered_prompt_sha256",
+        "provider",
+        "model",
+        "reasoning_effort",
+        "codex_version",
+        "codex_sha256",
+        "attempt",
+        "retry_count",
+        "output_sha256",
+        "output_bytes",
+        "artifacts_merkle_root",
+        "derived_registry_sha256"
+      ],
+      "properties": {
+        "policy": {
+          "const": "one-shot-isolated-prompt-author-v1"
+        },
+        "evidence_path": {
+          "const": "evals/prompt-author-execution/prompt-author-execution.json"
+        },
+        "ledger_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "runtime_lock_commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "author_brief_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "input_allowlist_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "rendered_prompt_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "provider": {
+          "const": "openai"
+        },
+        "model": {
+          "const": "gpt-5.6-sol"
+        },
+        "reasoning_effort": {
+          "const": "high"
+        },
+        "codex_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codex_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "attempt": {
+          "const": 1
+        },
+        "retry_count": {
+          "const": 0
+        },
+        "output_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "output_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "artifacts_merkle_root": {
+          "$ref": "#/$defs/sha256"
+        },
+        "derived_registry_sha256": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "core",
+            "trigger"
+          ],
+          "properties": {
+            "core": {
+              "$ref": "#/$defs/sha256"
+            },
+            "trigger": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "description_sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aimwright",
+        "superpowers"
+      ],
+      "properties": {
+        "aimwright": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/descriptionSource"
+            },
+            {
+              "properties": {
+                "path_prefix": {
+                  "const": "plugins/aimwright/skills"
+                }
+              }
+            }
+          ]
+        },
+        "superpowers": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/descriptionSource"
+            },
+            {
+              "properties": {
+                "path_prefix": {
+                  "const": "skills"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "runtime_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paths",
+        "file_count",
+        "runtime_lock_tree_sha256",
+        "prompt_seal_tree_sha256"
+      ],
+      "properties": {
+        "paths": {
+          "const": [
+            ".agents/plugins/marketplace.json",
+            "plugins/aimwright"
+          ]
+        },
+        "file_count": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "runtime_lock_tree_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "prompt_seal_tree_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "registries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "core",
+        "trigger"
+      ],
+      "properties": {
+        "core": {
+          "$ref": "#/$defs/registry"
+        },
+        "trigger": {
+          "$ref": "#/$defs/registry"
+        }
+      }
+    },
+    "delta_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "record_sha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fileBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "descriptionSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "path_prefix",
+        "file_count",
+        "tree_sha256"
+      ],
+      "properties": {
+        "commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "path_prefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tree_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "before_sha256",
+        "after_sha256",
+        "changed_pointer_count",
+        "changes"
+      ],
+      "properties": {
+        "path": {
+          "enum": [
+            "evals/core-cases.json",
+            "evals/trigger-cases.json"
+          ]
+        },
+        "before_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "changed_pointer_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "case_id",
+        "kind",
+        "before_value_sha256",
+        "after_value_sha256",
+        "before_token_sha256",
+        "after_token_sha256",
+        "before_token_bytes",
+        "after_token_bytes"
+      ],
+      "properties": {
+        "pointer": {
+          "type": "string",
+          "pattern": "^/cases/[0-9]+/"
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before_value_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after_value_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "before_token_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after_token_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "before_token_bytes": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "after_token_bytes": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    }
+  }
+}
