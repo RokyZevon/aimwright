@@ -61,6 +61,16 @@ all three skills were present in model-visible prompt input without making a
 model request, and the plugin and marketplace were removed. The isolated test
 project remained byte-clean.
 
-The tagged `v0.1.0` installation cycle is a separate release gate performed
-after the annotated tag exists. Its result is verified against the live private
-ref rather than inferred from this smoke.
+## Tagged release gate
+
+Annotated tag `v0.1.0` points to tag object
+`08c10f11a64134dd4e3de1551c5e77451aa13ba8` and peels to release commit
+`2743cc662ac4817c51e47d0e960219fdc83a0b3c`. Both private Validate workflows
+passed: main run `30023309020` and tag run `30023308072`.
+
+A second fresh Codex home checked out the live private tag, verified its
+annotated type and peeled commit, and confirmed that the release skill tree was
+still `b3980b1ae80cbb23af4aed7cb829e54f80f9f596`. Aimwright `0.1.0` was
+discovered and installed; all three skills appeared in model-visible prompt
+input without a model request. The plugin and marketplace were then removed,
+and the isolated test project remained clean.

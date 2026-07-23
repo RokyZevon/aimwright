@@ -82,14 +82,14 @@ codex plugin remove aimwright@aimwright
 codex plugin marketplace remove aimwright
 ```
 
-These commands are release acceptance criteria. They will not be described as
-verified until they pass from fresh Codex homes against the exact private tag.
+These commands were verified for `v0.1.0` from fresh Codex homes against both
+the exact private candidate SHA and the live private tag.
 
-Before that tag is created, the exact pushed `0.0.0` candidate SHA is installed,
-discovered, and removed from a fresh Codex home. Promotion may change the
-manifest version and release-facing documentation or privacy-safe summary, but
-the three evaluated skill payloads must remain byte-identical. The same fresh
-check is repeated against the live `v0.1.0` tag.
+Before the tag was created, the exact pushed `0.0.0` candidate SHA was
+installed, discovered, and removed from a fresh Codex home. Promotion changed
+the manifest version and release-facing evidence only; the three evaluated
+skill payloads remained byte-identical. The same fresh check passed against the
+live `v0.1.0` tag.
 
 ### Evidence privacy and a future public repository
 

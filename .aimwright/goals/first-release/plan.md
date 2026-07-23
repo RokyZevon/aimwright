@@ -17,43 +17,38 @@ outrank this route.
   short-task regression in those five cases.
 - This smoke is only a basic defect screen. It does not prove general
   superiority, statistical improvement, or that a skill caused an answer.
-- `RokyZevon/aimwright` exists as a private repository. Remote `main` pointed to
-  the exact candidate, and candidate CI run `30022443598` passed.
-- A fresh Codex home checked out that exact SHA, discovered and installed
-  Aimwright `0.0.0`, exposed all three skills to model prompt input, removed the
-  plugin and marketplace, and left its isolated test project clean.
-- The manifest is now promoted locally to `0.1.0`. The evaluated skill payload
-  has not changed.
+- `RokyZevon/aimwright` is private. The exact candidate passed private CI and a
+  fresh exact-SHA install, discovery, removal, and test-project-clean cycle.
+- Release commit `2743cc662ac4817c51e47d0e960219fdc83a0b3c` contains manifest
+  version `0.1.0` and the unchanged evaluated skill tree.
+- Annotated tag `v0.1.0` peels to that release commit. Private main and tag CI
+  runs passed.
+- A second fresh Codex home installed and discovered Aimwright `0.1.0` from the
+  live tag, confirmed all three model-visible skills and the candidate skill
+  tree, removed the plugin and marketplace, and left its test project clean.
 
 ## Current route
 
-1. Validate the promotion tree and prove that its skill payload is
-   byte-identical to the evaluated candidate.
-2. Commit the promotion, create annotated tag `v0.1.0`, and push private `main`
-   and the tag.
-3. Verify the remote branch and peeled tag commit, then require every Validate
-   workflow for the release commit to pass.
-4. From a second fresh Codex home, add the marketplace at live ref `v0.1.0`,
-   install and discover Aimwright `0.1.0`, verify the pinned skill tree, remove
-   it, and confirm the isolated test project remains clean.
-5. Complete the active Goal only after every requirement in `spec.md` has fresh
-   authoritative evidence.
+All first-release implementation, basic validation, private publication, and
+installation gates are established. Complete the active Goal and hand the
+private repository and manual installation commands to the user.
 
 ## Next concrete milestone
 
-Validate and publish the promotion commit without changing any file under
-`plugins/aimwright/skills/`.
+User handoff. Future effectiveness work belongs to real coding use after
+release, not to this first-release plan.
 
 ## Evidence gaps
 
-- No promotion commit or annotated `v0.1.0` tag exists yet.
-- Release-commit CI and the fresh tag-based installation cycle have not run.
+None for the first-release acceptance contract.
+
+Aimwright's durable effect on GPT-5.6 remains intentionally unestablished by
+this small smoke. It must be learned from later real coding use and must not be
+retroactively claimed as a v0.1.0 result.
 
 ## Replan triggers
 
-- The promotion changes the candidate skill payload tree.
-- A validator or release CI job fails.
-- The remote tag does not peel to the intended release commit.
-- Private tag installation behaves differently from exact-SHA installation.
-- Any release artifact or document overstates the evidence from the basic
-  smoke.
+- The remote tag or private visibility no longer matches the verified state.
+- A future release changes the evaluated skill payload or claim boundary.
+- Real coding use reveals a goal, debugging, acceptance, or proportionality
+  regression that warrants a new version.
