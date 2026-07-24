@@ -1,54 +1,48 @@
-# Aimwright first-release plan
+# Aimwright 首次发布计划
 
-This is a revisable execution hypothesis. The adjacent `spec.md` and the active
-Goal define the outcome; current repository, runtime, Git, and external evidence
-outrank this route.
+这是一份可修订的执行假设。相邻的 `spec.md` 和当前 Goal 定义目标结果；
+当前仓库、运行时、Git 与外部证据高于这条执行路径。
 
-## Current evidence
+## 当前证据
 
-- The exact evaluated candidate is
-  `a2107dcba29bc16e67512d68fb773690e37b7047`; its skill payload tree is
-  `b3980b1ae80cbb23af4aed7cb829e54f80f9f596`.
-- The repository validator, 13 focused mutation tests, Promptfoo configuration,
-  official plugin validator, and all three official skill validators pass.
-- The accepted fixed Promptfoo run completed all 15 cells with 15 passes, zero
-  failures, and zero provider errors. Independent side-by-side review found no
-  release-blocking goal, causal, authority, stale-plan, acceptance, or
-  short-task regression in those five cases.
-- This smoke is only a basic defect screen. It does not prove general
-  superiority, statistical improvement, or that a skill caused an answer.
-- `RokyZevon/aimwright` is private. The exact candidate passed private CI and a
-  fresh exact-SHA install, discovery, removal, and test-project-clean cycle.
-- Release commit `2743cc662ac4817c51e47d0e960219fdc83a0b3c` contains manifest
-  version `0.1.0` and the unchanged evaluated skill tree.
-- Annotated tag `v0.1.0` peels to that release commit. Private main and tag CI
-  runs passed.
-- A second fresh Codex home installed and discovered Aimwright `0.1.0` from the
-  live tag, confirmed all three model-visible skills and the candidate skill
-  tree, removed the plugin and marketplace, and left its test project clean.
+- 精确的已评测候选提交是
+  `a2107dcba29bc16e67512d68fb773690e37b7047`；其技能载荷的 Git tree 对象为
+  `b3980b1ae80cbb23af4aed7cb829e54f80f9f596`。
+- 仓库校验器、14 个聚焦变异测试、Promptfoo 配置、
+  官方插件校验器和三个官方技能校验器均已通过。
+- 已接受的固定 Promptfoo 运行完成全部 15 个评测单元：15 个通过、0 个失败、
+  0 个提供方错误。独立并排审阅在这五个场景中未发现会阻止发布的目标、
+  因果、授权、失效计划、验收或短任务退化。
+- 该冒烟评测只是基础缺陷筛查。它不证明普遍优越、统计提升，
+  也不证明某个技能导致了某个回答。
+- `RokyZevon/aimwright` 是私有仓库。精确候选提交通过了私有 CI，
+  也通过了全新 `CODEX_HOME` 的精确 SHA 安装、发现和移除验收，并确认测试项目没有变化。
+- 发布提交 `2743cc662ac4817c51e47d0e960219fdc83a0b3c`
+  包含清单版本 `0.1.0`，且已评测技能的 Git tree 未改变。
+- 附注标签 `v0.1.0` 解析后指向该发布提交。私有 `main` 分支与 tag 的 CI 均已通过。
+- 第二个全新 `CODEX_HOME` 从远端实际存在的 tag 安装并发现了 Aimwright `0.1.0`，
+  确认三个技能对模型可见，且技能的 Git tree 与候选版本一致；随后移除插件和 marketplace，
+  测试项目保持干净。
 
-## Current route
+## 当前执行路径
 
-All first-release implementation, basic validation, private publication, and
-installation gates are established. Complete the active Goal and hand the
-private repository and manual installation commands to the user.
+首次发布的实现、基础验证、私有发布和安装门槛均已确立。完成当前 Goal，
+并向用户交付私有仓库与手动安装命令。
 
-## Next concrete milestone
+## 下一具体里程碑
 
-User handoff. Future effectiveness work belongs to real coding use after
-release, not to this first-release plan.
+用户交付。后续有效性工作应来自发布后的真实编码使用，不属于本首次发布计划。
 
-## Evidence gaps
+## 证据缺口
 
-None for the first-release acceptance contract.
+首次发布验收契约没有未解决的证据缺口。
 
-Aimwright's durable effect on GPT-5.6 remains intentionally unestablished by
-this small smoke. It must be learned from later real coding use and must not be
-retroactively claimed as a v0.1.0 result.
+这组小型冒烟评测刻意没有确立 Aimwright 对 GPT-5.6 的持久效果。
+该效果必须从后续真实编码使用中学习，不能追溯性地宣称为 v0.1.0 的评测结果。
 
-## Replan triggers
+## 重新规划触发条件
 
-- The remote tag or private visibility no longer matches the verified state.
-- A future release changes the evaluated skill payload or claim boundary.
-- Real coding use reveals a goal, debugging, acceptance, or proportionality
-  regression that warrants a new version.
+- 远端 tag 或私有可见性不再符合已验证状态。
+- 未来版本改变已评测技能载荷或声明边界。
+- 真实编码使用暴露出目标、调试、验收或与任务相称性方面的退化，
+  需要发布新版本。

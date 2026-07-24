@@ -1,183 +1,120 @@
-# Research basis
+# 研究依据
 
-Research snapshot: 2026-07-23
+研究快照：2026-07-23
 
-Aimwright is based on a specific hypothesis: GPT-5.6 benefits from focused help
-at goal formation, failure investigation, and outcome acceptance, but broad
-workflow control can duplicate or suppress capabilities the model already has.
-This document records the basis for that hypothesis; it is not effectiveness
-evidence.
+Aimwright 建立在一个明确的假设之上：GPT-5.6 能从目标收束、失败调查和结果验收这几个关键环节的聚焦辅助中受益，但宽泛的工作流控制可能重复模型已有的能力，甚至抑制这些能力。本文件记录这一假设的依据；它不是有效性证据。
 
-## Current OpenAI guidance
+## 当前 OpenAI 指导
 
-The current GPT-5.6 guidance emphasizes intent understanding: give the model the
-underlying outcome, domain context, hard constraints, approval boundaries, and
-success criteria rather than prescribing every step. It also recommends lean
-prompts, one authoritative autonomy policy, simplified tools, and representative
-evaluation on the actual workload. In one internal coding-agent sample, OpenAI
-reports that leaner system prompts increased evaluation scores by roughly
-10–15%, reduced total tokens by 41–66%, and reduced cost by 33–67%. OpenAI
-describes those ranges as directional and says to validate them on the
-application's own representative tasks; Aimwright does not treat them as a
-promised gain.
+当前的 GPT-5.6 指导强调理解意图：应向模型说明底层结果、领域上下文、硬约束、审批边界和成功标准，而不是预先规定每一步。指导还建议采用精简的提示词、单一且权威的自主性策略、简化的工具，以及针对实际工作负载开展有代表性的评估。在一组内部编码代理样本中，OpenAI 报告称，更精简的系统提示词使评估分数提高了约 10–15%，总 token 数减少了 41–66%，成本减少了 33–67%。OpenAI 将这些区间描述为方向性结果，并指出应在应用自身有代表性的任务上进行验证；Aimwright 不把它们视为承诺的收益。
 
-Codex documents Plan and Default as collaboration modes and Goal as a separate
-task-level objective and completion lifecycle. For unclear long work, official
-guidance recommends using Plan to investigate and refine a measurable goal,
-then setting Goal for persistent autonomous execution. A goal should express
-Outcome, Constraints, and Verification.
+Codex 文档将 Plan 和 Default 描述为协作模式，将 Goal 描述为独立的任务级目标与完成生命周期。对于尚不明确的长任务，官方指导建议先使用 Plan 调查并提炼出可度量的目标，再设置 Goal 以持续自主执行。一个 Goal 应表达 Outcome（目标结果）、Constraints（约束）和 Verification（验证）。
 
-Sources:
+来源：
 
-- [GPT-5.6 model guidance](https://developers.openai.com/api/docs/guides/model-guidance?model=gpt-5.6)
-- [Codex long-running work](https://learn.chatgpt.com/docs/long-running-work)
-- [Codex best practices](https://learn.chatgpt.com/guides/best-practices)
-- [Codex developer commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+- [GPT-5.6 模型指导](https://developers.openai.com/api/docs/guides/model-guidance?model=gpt-5.6)
+- [Codex 长任务](https://learn.chatgpt.com/docs/long-running-work)
+- [Codex 最佳实践](https://learn.chatgpt.com/guides/best-practices)
+- [Codex 开发者命令](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
 - [Codex skills](https://learn.chatgpt.com/docs/build-skills)
-- [ExecPlans cookbook](https://developers.openai.com/cookbook/articles/codex_exec_plans)
+- [ExecPlans Cookbook](https://developers.openai.com/cookbook/articles/codex_exec_plans)
 - [Superpowers v6.1.1 release](https://github.com/obra/superpowers/releases/tag/v6.1.1)
 - [Superpowers v6.1.0 release](https://github.com/obra/superpowers/releases/tag/v6.1.0)
 
-## What Superpowers gets right
+## Superpowers 做对了什么
 
-The comparison baseline is obra/superpowers v6.1.1, commit
-`d884ae04edebef577e82ff7c4e143debd0bbec99`.
+对照基线是 obra/superpowers v6.1.1，提交为 `d884ae04edebef577e82ff7c4e143debd0bbec99`。
 
-That is the current upstream release at this snapshot, not an older straw man.
-Superpowers 6.1.0 itself compressed its always-loaded bootstrap, removed verbose
-tool mappings that restated behavior modern agents already know, and removed
-the Codex session-start hook because Codex has native skill discovery and the
-bootstrap hook worsened the experience. Version 6.1.1 then fixed Codex
-packaging so the removed hook could not be rediscovered accidentally. Those
-changes move in the same direction as Aimwright, while the remaining
-`using-superpowers` and workflow skills still impose a much broader mandatory
-methodology than this project intends.
+这是本研究快照时间点的最新上游发布版本，并非为了便于批评而选择的旧版本。Superpowers 6.1.0 本身已经压缩了始终加载的引导指令，移除了那些重复说明现代代理早已掌握行为的冗长工具映射，并移除了 Codex 的 session-start hook；Codex 已具备原生技能发现能力，而该引导 hook 会使使用体验变差。随后，版本 6.1.1 修复了 Codex 打包问题，确保已移除的 hook 不会被意外重新发现。这些改动与 Aimwright 的方向一致；但其余的 `using-superpowers` 和工作流技能仍然施加了远比本项目预期更宽泛的强制方法论。
 
-Valuable intent to preserve:
+应保留的有价值意图：
 
-- use design work to prevent implementing the wrong outcome;
-- challenge assumptions and compare real alternatives;
-- investigate causes rather than stacking symptom patches;
-- use tests as behavioral and causal evidence;
-- review material risks rather than equating code production with quality;
-- require fresh evidence before completion claims;
-- use structure for genuinely complex work.
+- 通过设计工作避免实现错误的结果；
+- 质疑假设，并比较真实可行的替代方案；
+- 调查原因，而不是不断叠加针对表象症状的补丁；
+- 将测试用作行为与因果证据；
+- 审查实质性风险，而不是把产出代码等同于质量；
+- 在宣称完成前要求取得新鲜证据；
+- 对真正复杂的工作采用结构化方法。
 
-Mechanics not adopted by Aimwright:
+Aimwright 未采用的机制：
 
-- unconditional or near-unconditional bootstrap triggering;
-- a fixed brainstorming → plan → worktree → TDD → execution → review → finish
-  chain;
-- fixed question counts, option counts, section approvals, micro-step size, or
-  commit cadence;
-- plan obedience after repository evidence invalidates the plan;
-- universal TDD or reviewer/subagent gates;
-- automatic worktrees, commits, pushes, or branch-finishing menus;
-- moralized process language or treating methodology compliance as correctness.
+- 无条件或近乎无条件触发 bootstrap；
+- 固定的头脑风暴 → 计划 → worktree → TDD → 实施 → 审查 → 收尾链条；
+- 固定问题数量、方案数量、逐节审批、微步骤大小或提交节奏；
+- 在仓库证据已经推翻计划后仍要求服从计划；
+- 普遍强制 TDD，或设置审查代理/子代理门槛；
+- 自动创建 worktree、提交、推送，或自动展示分支收尾菜单；
+- 将流程语言道德化，或把遵守方法论当作正确性。
 
-### Skill-by-skill disposition
+### 逐项技能取舍
 
-The pinned Superpowers corpus contains 14 `SKILL.md` files and about 18,500
-words. That is a source-size comparison, not a claim that every word is injected
-on every turn. Aimwright's three runtime skills contain about 1,700 words in
-total. The design decision is not “shorter is automatically better”; it is to
-retain only interventions whose expected value exceeds the routing and
-instruction cost for GPT-5.6.
+固定版本的 Superpowers 语料包含 14 个 `SKILL.md` 文件，约 18,500 个英文单词。这只是源文件规模对比，并不声称每一轮都会注入全部内容。Aimwright 的三个运行时技能合计约 1,700 个英文单词。设计决策并不是“越短就必然越好”，而是仅保留那些预期价值高于其对 GPT-5.6 造成的路由和指令成本的干预。
 
-| Superpowers area | Valuable intent retained | Mechanism not carried forward |
+| Superpowers 领域 | 保留的有价值意图 | 未沿用的机制 |
 |---|---|---|
-| `using-superpowers` | Make useful techniques discoverable | Skill checks before every response, the 1% trigger rule, and mandatory process-skill precedence |
-| `brainstorming` | Inspect context, uncover the real outcome, challenge means, and define success | A hard gate for every creative change, fixed option counts, approval after every section, mandatory spec/commit, and a forced next skill |
-| `writing-plans` + `executing-plans` | Structure genuinely complex work and review the route critically | Two-to-five-minute microsteps, universal TDD/commits, exact plan obedience, and a required worktree/review/finish chain |
-| `using-git-worktrees` + `finishing-a-development-branch` | Isolate concurrent work and distinguish local, branch, PR, tag, and release states | Worktree ceremony before normal execution, exact completion menus, and workflow actions unrelated to the user's requested outcome |
-| `test-driven-development` | Use red/green evidence when it proves the oracle and protects behavior | An exception-by-permission “iron law,” deleting valid code written before a test, and treating test order as correctness |
-| `systematic-debugging` | Reproduce, trace the earliest divergence, and test falsifiable causes | A compulsory phase structure after the cause is already established or when another discriminator is stronger |
-| parallel/subagent development | Delegate independent bounded work when it improves speed or quality | Fresh implementer plus multiple reviewer agents after every task regardless of coupling, risk, or available context |
-| requesting/receiving review | Verify technically material criticism instead of accepting it performatively | Mandatory review cadence and language policing as process compliance |
-| verification before completion | Require fresh evidence before a completion claim | Reducing acceptance to a command run “in this message”; Aimwright instead verifies the user's outer outcome and exact delivered state |
-| `writing-skills` | Evaluate reusable agent guidance against behavior | Shipping plugin-authoring methodology as part of the end-user runtime workflow |
+| `using-superpowers` | 让有用的技术容易被发现 | 每次回复前检查技能、1% 触发规则，以及强制赋予流程类技能更高优先级 |
+| `brainstorming` | 检查上下文、发现真实结果、质疑手段并定义成功标准 | 对每项创造性变更设置硬性门槛、固定方案数量、每节都要审批、强制编写规格和提交，以及强制转入下一个技能 |
+| `writing-plans` + `executing-plans` | 为真正复杂的工作建立结构，并批判性复核执行路径 | 两至五分钟的微步骤、普遍强制 TDD 和提交、严格服从计划，以及强制的 worktree、审查和收尾链条 |
+| `using-git-worktrees` + `finishing-a-development-branch` | 隔离并行工作，并区分本地、分支、PR、tag 和发布状态 | 在正常执行前强制履行 worktree 仪式、固定的完成菜单，以及与用户所要求结果无关的工作流操作 |
+| `test-driven-development` | 当 red/green 证据能够证明判定标准有效并保护行为时使用它 | 一条只有经过许可才可例外的“铁律”、删除测试前已经编写的有效代码，以及把测试顺序视作正确性 |
+| `systematic-debugging` | 复现问题、追踪最早出现的偏差，并检验可证伪的原因 | 在原因已经确定，或存在更有效判别方法时，仍然强制执行阶段结构 |
+| 并行/子代理开发 | 当委派独立且边界明确的工作能提高速度或质量时才进行委派 | 不考虑任务耦合、风险或可用上下文，每项任务之后都启用新的实现代理和多个审查代理 |
+| 请求/接收审查 | 对技术上实质性的批评进行验证，而不是表演式地接受意见 | 把强制审查节奏和语言规范当作流程合规要求 |
+| 完成前验证 | 在宣称完成前要求新鲜证据 | 把验收简化为“在本条消息中”运行某条命令；Aimwright 验证的是用户的外层结果和实际交付状态 |
+| `writing-skills` | 根据实际行为评估可复用的代理指导 | 将插件编写方法论作为面向最终用户的运行时工作流一并发布 |
 
-These are hypothesized GPT-5.6 failure risks, not measured verdicts on
-Superpowers. A mechanism can be valuable for another model, team, or risk
-profile. Aimwright's release evaluation therefore includes both bare GPT-5.6
-and pinned Superpowers rather than assuming the architectural critique proves
-superiority.
+这些是关于 GPT-5.6 潜在失败风险的设计假设，并非对 Superpowers 的实测定论。某种机制对其他模型、团队或风险偏好仍可能很有价值。因此，Aimwright 的发布评估同时包含裸 GPT-5.6 和固定版本的 Superpowers，而不是假设上述架构批评本身就能证明 Aimwright 更优。
 
-## Lessons from the former Superpowers Lite prototype
+## 先前 Superpowers Lite 原型带来的教训
 
-Useful ideas retained:
+保留的有用思路：
 
-- adaptive execution depth;
-- material-question filtering;
-- evidence-led debugging and earliest-divergence analysis;
-- diagnosis/fix authorization separation;
-- risk-proportionate review and testing;
-- claim-to-evidence verification and exact delivery-state reporting;
-- no automatic hooks, worktrees, commits, or pushes;
-- official structural validation, isolated installation, mutation checks, and
-  pinned research sources.
+- 自适应执行深度；
+- 只提出会实质影响结果的问题；
+- 以证据为先的调试和最早偏差分析；
+- 将诊断授权与修复授权分离；
+- 按风险选择适当程度的审查与测试；
+- 对照证据验证每项声明，并准确报告交付状态；
+- 不自动创建 hook、worktree、提交或推送；
+- 使用官方结构校验、隔离安装、mutation 检查和固定版本的研究来源。
 
-Failures that Aimwright must not repeat:
+Aimwright 不得重蹈的失败：
 
-- architecture fixed in advance around four broad workflow skills;
-- no real goal-shaping replacement for Superpowers brainstorming;
-- verification scoped to the code change rather than the user's outer outcome;
-- declaring `v0.1.0` after structure checks, one fixture, and narrative scenario
-  review while the repository's own research still called net benefit a
-  hypothesis;
-- no basic bare GPT-5.6 / Superpowers / candidate comparison at all;
-- using successful installation or push as proof of product effectiveness.
+- 围绕四个宽泛的工作流技能预先固定架构；
+- 没有真正能替代 Superpowers brainstorming 的目标收束机制；
+- 验证范围仅限于代码变更，而不是用户的外层结果；
+- 仅凭结构检查、一个 fixture 和叙述式场景审查就宣称 `v0.1.0`，与此同时，仓库自身的研究仍将净收益称为假设；
+- 完全没有开展基础的裸 GPT-5.6 / Superpowers / 候选版本对比；
+- 把成功安装或推送当作产品有效性的证明。
 
-## Aimwright design response
+## Aimwright 的设计回应
 
-Aimwright uses three narrow skills instead of a global workflow:
+Aimwright 使用三个边界明确的技能，而不是全局工作流：
 
-- `shape-goal`: the design-correction front end and Plan bridge;
-- `trace-failure`: extra causal discipline only after an observed failure;
-- `prove-outcome`: the goal-level acceptance back end.
+- `shape-goal`：负责在实施前校正设计目标，并承接 Plan 模式的输出；
+- `trace-failure`：仅在观察到失败后增加因果分析约束；
+- `prove-outcome`：负责在目标层级完成验收。
 
-The implementation middle remains open to GPT-5.6. TDD, review, subagents,
-persistent documents, and release operations are tools chosen according to the
-task, not mandatory stages.
+中间的实现过程继续交由 GPT-5.6 自主判断。TDD、审查、子代理、持久化文档和发布操作都是根据任务选择的工具，而非强制阶段。
 
-This architecture remains a hypothesis after the prerelease smoke. Prompt
-length, validator success, installation, and subjective elegance are not
-accepted proxies for durable model improvement. The useful signal must
-eventually come from real coding work and concrete regressions that can improve
-or remove instructions.
+即使通过发布前冒烟评测，这一架构仍然只是假设。提示词长度、校验器通过、安装成功和主观上的优雅，都不能替代证明模型获得持久改进的证据。真正有用的信号最终必须来自实际编码工作，以及能够据此改进或删除指令的具体退化案例。
 
-## Evaluation choice
+## 评估方案选择
 
-OpenAI's current migration guidance recommends Promptfoo as the local,
-code-managed replacement for the retiring Evals platform. Promptfoo provides a
-built-in `openai:codex-sdk` provider that can run an explicit Codex model,
-sandbox, working directory, and isolated `CODEX_HOME`, and can record heuristic
-skill-read evidence. Aimwright therefore uses that provider directly rather
-than maintaining a custom runner, grader, trace format, or statistical system.
+OpenAI 当前的迁移指导推荐使用 Promptfoo，作为即将退役的 Evals 平台在本地、由代码管理的替代方案。Promptfoo 提供内置的 `openai:codex-sdk` 提供方，可以指定 Codex 模型、沙箱、工作目录和隔离的 `CODEX_HOME`，并记录启发式的技能读取证据。因此，Aimwright 直接使用该提供方，而不是维护自定义运行器、评分器、轨迹格式或统计系统。
 
-The v0.1.0 gate runs five cases once against bare GPT-5.6 Sol, pinned
-Superpowers, and the exact Aimwright candidate. The matched outputs are
-inspected only for obvious defects in goal fidelity, causal reasoning,
-acceptance honesty, stale-plan adaptation, and short-task proportionality.
-Promptfoo also checks the three positive skill routes and the clear-task
-negative boundary.
+`v0.1.0` 门槛让裸 GPT-5.6 Sol、固定版本的 Superpowers 和精确的 Aimwright 候选版本这三个对照组，分别在五个场景上各运行一次。对配对输出的检查只用于发现目标忠实度、因果推理、验收诚实性、过时计划适应能力和短任务比例原则方面的明显缺陷。Promptfoo 还会检查三个正向技能路由和清晰任务的负向边界。
 
-Sources:
+来源：
 
-- [OpenAI: moving from OpenAI Evals to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo)
-- [OpenAI Codex use case: AI application evals with Promptfoo](https://learn.chatgpt.com/use-cases/ai-app-evals)
+- [OpenAI：从 OpenAI Evals 迁移到 Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo)
+- [OpenAI Codex 用例：使用 Promptfoo 评估 AI 应用](https://learn.chatgpt.com/use-cases/ai-app-evals)
 - [Promptfoo OpenAI Codex SDK provider](https://www.promptfoo.dev/docs/providers/openai-codex-sdk/)
-- [Promptfoo: testing agent skills](https://www.promptfoo.dev/docs/guides/test-agent-skills/)
+- [Promptfoo：测试 agent skills](https://www.promptfoo.dev/docs/guides/test-agent-skills/)
 
-## What a passing evaluation can and cannot establish
+## 通过评估能够和不能证明什么
 
-Passing can establish that the exact candidate loaded the intended skills and
-showed no release-blocking defect in this small, pinned smoke. It cannot prove
-that Aimwright beats either baseline, improves every repository or workload, or
-will remain useful on a future model or Codex build.
+通过评估可以证明：精确的候选版本加载了预期技能，并且在这个小型、固定版本的冒烟评测中没有表现出阻碍发布的缺陷。它不能证明 Aimwright 胜过任一基线、能改善所有仓库或工作负载，也不能证明它在未来的模型或 Codex 构建版本上仍然有用。
 
-The release claim must stay at that scope. Broader confidence should come from
-actual user work and a gradually accumulated regression set. A real task where
-Aimwright causes ceremony, stale-plan obedience, weak technical judgment, or
-false confidence is stronger evidence than a favorable interpretation of this
-small prerelease sample.
+发布声明必须保持在这一范围内。更广泛的信心应来自用户的实际工作，以及逐步积累的回归用例。若在真实任务中，Aimwright 导致了不必要的仪式、机械服从过时计划、薄弱的技术判断或虚假信心，这类证据比对这一小型发布前样本作有利解读更有力。

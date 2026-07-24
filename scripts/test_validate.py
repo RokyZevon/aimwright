@@ -148,16 +148,25 @@ class ValidatorMutationTests(unittest.TestCase):
             )
             path = root / "README.md"
             marker = (
-                "unreleased `0.0.0` candidate"
+                "未发布的 `0.0.0` 候选版本"
                 if manifest["version"] == "0.0.0"
-                else "Current release: `0.1.0`"
+                else "当前版本：`0.1.0`"
             )
             path.write_text(
-                path.read_text(encoding="utf-8").replace(marker, "status unavailable"),
+                path.read_text(encoding="utf-8").replace(marker, "状态不可用"),
                 encoding="utf-8",
             )
 
         self.assert_mutation_rejected(mutate, "status does not match manifest")
+
+    def test_chinese_documentation_is_required(self) -> None:
+        self.assert_mutation_rejected(
+            lambda root: (root / "docs/research.md").write_text(
+                "# Research basis\n\nEnglish-only documentation.\n",
+                encoding="utf-8",
+            ),
+            "user-facing documentation must remain Chinese",
+        )
 
     def test_custom_eval_file_is_rejected(self) -> None:
         self.assert_mutation_rejected(

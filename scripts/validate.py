@@ -70,6 +70,15 @@ SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 PLACEHOLDER_RE = re.compile(r"\[(?:TODO|FIXME)(?::[^\]]*)?\]", re.IGNORECASE)
 ACKNOWLEDGEMENTS = ("obra/superpowers", "Jesse Vincent", "Prime Radiant")
+CHINESE_DOCUMENTS = (
+    ".aimwright/goals/first-release/plan.md",
+    ".aimwright/goals/first-release/spec.md",
+    "README.md",
+    "docs/research.md",
+    "evals/README.md",
+    "evals/RESULTS.md",
+)
+CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 
 
 class Validator:
@@ -314,6 +323,12 @@ class Validator:
                 if term not in content:
                     self.fail(f"{relative}: missing acknowledgement of {term}")
 
+    def check_chinese_documentation(self) -> None:
+        for relative in CHINESE_DOCUMENTS:
+            content = self.text(relative)
+            if content is not None and len(CJK_RE.findall(content)) < 50:
+                self.fail(f"{relative}: user-facing documentation must remain Chinese")
+
     def check_promptfoo(self) -> None:
         package = self.json_object("evals/package.json")
         lock = self.json_object("evals/package-lock.json")
@@ -417,24 +432,24 @@ class Validator:
         spec = self.text(".aimwright/goals/first-release/spec.md")
         results = self.text("evals/RESULTS.md")
         if readme is not None:
-            if "not a claim of universal or statistical superiority" not in re.sub(
+            if "不构成普遍或统计意义上的优越性声明" not in re.sub(
                 r"\s+", " ", readme
             ):
                 self.fail("README.md: basic-smoke claim boundary is missing")
-            if version == CANDIDATE_VERSION and "unreleased `0.0.0` candidate" not in readme:
+            if version == CANDIDATE_VERSION and "未发布的 `0.0.0` 候选版本" not in readme:
                 self.fail("README.md: candidate status does not match manifest")
-            if version == RELEASE_VERSION and "Current release: `0.1.0`" not in readme:
+            if version == RELEASE_VERSION and "当前版本：`0.1.0`" not in readme:
                 self.fail("README.md: release status does not match manifest")
         if spec is not None:
             normalized = re.sub(r"\s+", " ", spec)
             for phrase in (
-                "15 executions total",
-                "not a research study",
-                "fresh tag-based install",
+                "共执行 15 次",
+                "不是一项研究",
+                "在全新环境中重新执行基于 tag 的安装",
             ):
                 if phrase not in normalized:
                     self.fail(f"spec.md: missing first-release invariant {phrase!r}")
-        if version == RELEASE_VERSION and results is not None and "Status: passed" not in results:
+        if version == RELEASE_VERSION and results is not None and "状态：通过" not in results:
             self.fail("evals/RESULTS.md: a release must record a passed smoke")
 
     def run(self) -> list[str]:
@@ -445,6 +460,7 @@ class Validator:
         self.check_marketplace()
         self.check_skills()
         self.check_acknowledgements()
+        self.check_chinese_documentation()
         self.check_promptfoo()
         self.check_release_language(version)
         return sorted(set(self.errors))

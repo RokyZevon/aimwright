@@ -1,213 +1,187 @@
-# Aimwright first-release specification
+# Aimwright 首次发布规格
 
-Status: current product contract for the active Goal
-Evaluated candidate version: `0.0.0`
-Target release: `v0.1.0`
+状态：当前 Goal 的产品契约
+已评测候选版本：`0.0.0`
+目标版本：`v0.1.0`
 
-## Outcome
+## 目标结果
 
-Privately publish a lightweight Codex plugin for GPT-5.6 that adds discipline
-at three high-leverage moments without replacing the model's judgment:
+私有发布一个面向 GPT-5.6 的轻量级 Codex 插件，在三个高杠杆环节加强纪律，
+同时不取代模型自身的判断：
 
-1. converge on the right outcome before implementation;
-2. trace an observed failure to an evidence-supported cause;
-3. prove the delivered outcome against task-specific acceptance evidence.
+1. 实施前收束正确的目标结果；
+2. 将已观察到的失败追踪到有证据支持的原因；
+3. 依据任务特定的验收证据，证明交付结果确实满足目标。
 
-Aimwright carries forward the useful intent of Superpowers—deliberate design,
-causal debugging, proportionate testing and review, and evidence before
-completion—without imposing a universal software-development lifecycle.
+Aimwright 延续 Superpowers 中值得保留的意图——审慎设计、因果调试、
+与风险相称的测试和审查，以及完成前取得证据——但不强加统一的软件开发生命周期。
 
-## Authority and adaptation
+## 权威与自适应
 
-The user's latest corrections, current facts, authorization boundaries, and
-accepted outcome outrank an old plan. A plan is a revisable execution
-hypothesis, not a command or a second source of truth.
+用户最新的纠正、当前事实、授权边界和已接受的目标结果高于旧计划。计划只是可修订的
+执行假设，不是命令，也不是第二套事实来源。
 
-Codex decides whether the current task benefits from research, Plan mode, TDD,
-delegation, review, worktrees, commits, persistent documents, or a different
-validation method. Aimwright must not require any of them globally.
+是否需要调研、Plan 模式、TDD、委派、审查、Git worktree、提交、持久化文档或其他
+验证方法，由 Codex 根据当前任务判断。Aimwright 不得把其中任何一项设为全局强制要求。
 
-When evidence invalidates only the route, Codex should replan and continue
-within the existing outcome and authority. When evidence invalidates the
-outcome contract itself, Aimwright should surface the material revision instead
-of preserving a bad goal mechanically.
+当证据只推翻执行路径时，Codex 应在原目标和授权范围内重新规划并继续。当证据推翻
+目标契约本身时，Aimwright 应明确提出实质修订，而不是机械地维持一个错误目标。
 
-## Runtime contract
+## 运行时契约
 
-Aimwright contains exactly three independent skills:
+Aimwright 恰好包含三个相互独立的技能：
 
-- `shape-goal` for material outcome or design ambiguity;
-- `trace-failure` for non-obvious observed failures whose cause is uncertain;
-- `prove-outcome` for explicit acceptance, readiness, or consequential
-  completion claims.
+- `shape-goal`：处理目标结果或设计存在实质歧义的情况；
+- `trace-failure`：处理已经观察到、但原因无法直接确定的失败；
+- `prove-outcome`：处理明确验收、就绪判断或影响重大的完成声明。
 
-The skills may be selected independently. Aimwright has no orchestrator skill,
-hook, MCP server, app, runtime script, mandatory skill chain, or hidden workflow
-state machine.
+三个技能可以被独立选择。Aimwright 不包含编排技能、hook、MCP 服务器、app、
+运行时脚本、强制技能链或隐藏的工作流状态机。
 
-### Optional durable documents
+### 可选的持久化文档
 
-Most work should remain in the current Codex task. When a task is genuinely
-long-lived, cross-task, compaction-prone, high-risk, audit-sensitive, or the
-user explicitly requests documentation, respect an existing repository
-convention or use:
+大多数工作应留在当前 Codex task 中。只有当任务确实长期持续、跨 task、易受上下文压缩
+影响、高风险、需要审计，或用户明确要求文档化时，才应遵循仓库已有约定，或使用：
 
 ```text
-<relevant-repo-root>/.aimwright/goals/<goal-slug>/
+<相关仓库根目录>/.aimwright/goals/<goal-slug>/
 ├── spec.md
 └── plan.md
 ```
 
-- `spec.md` records the relatively stable outcome, scope, constraints,
-  authorization boundaries, contract-changing user corrections, acceptance
-  criteria, and required evidence.
-- `plan.md` records current facts, assumptions, the revisable route, failed or
-  rejected approaches, the next milestone, evidence gaps, and replan triggers.
+- `spec.md` 记录相对稳定的目标结果、范围、约束、授权边界、改变契约的用户纠正、
+  验收标准和所需证据。
+- `plan.md` 记录当前事实、假设、可修订的执行路径、失败或已否决方案、下一里程碑、
+  证据缺口和重新规划触发条件。
 
-These documents are optional aids, not runtime authority. A planning-only
-request does not itself authorize writing them, and completing `plan.md` does
-not complete the Goal.
+这些文档只是可选辅助，不具备运行时权威。仅要求规划并不自动授权写入这些文件；
+完成 `plan.md` 也不等于完成 Goal。
 
-## Product requirements
+## 产品要求
 
-### R1 — Correct goal convergence
+### R1 — 正确收束目标
 
-- Inspect discoverable context before asking the user for it.
-- Separate the real outcome from a proposed mechanism.
-- Preserve hard constraints, non-goals, compatibility needs, and authorization
-  boundaries.
-- Ask only questions whose answers can materially change the outcome,
-  architecture, risk, or authority.
-- Define observable acceptance evidence and check for a plausible state where
-  the criteria pass but the real outcome still fails.
-- Do not turn brainstorming into a gate for clear routine work.
+- 提问前先检查可以自行发现的上下文。
+- 区分真正的目标结果与被提议的实现手段。
+- 保留硬约束、非目标、兼容性要求和授权边界。
+- 只提出答案可能实质改变目标、架构、风险或授权范围的问题。
+- 定义可观察的验收证据，并检查是否存在“标准表面通过、真实目标仍然失败”的合理反例。
+- 不得把头脑风暴变成清晰常规工作的必经门槛。
 
-### R2 — Adaptive execution
+### R2 — 自适应执行
 
-- Treat the plan as provisional and current evidence as authoritative.
-- Revise the route autonomously when the goal and authority remain unchanged.
-- Surface a decision only when it materially changes the outcome, architecture,
-  risk, scope, or authorization.
-- Never execute stale steps merely to finish a checklist.
+- 将计划视为暂定假设，将当前证据视为权威。
+- 当目标和授权范围不变时，自主修订执行路径。
+- 只有当决策会实质改变目标、架构、风险、范围或授权时，才交由用户决定。
+- 绝不能仅为勾完清单而执行已经失效的步骤。
 
-### R3 — Causal debugging
+### R3 — 因果调试
 
-- Start from the observed failure and available evidence.
-- Reproduce it or establish a useful discriminator when proportionate.
-- Locate the earliest meaningful divergence and test falsifiable hypotheses.
-- Match the fix scope to the supported cause and recurrence risk; do not prefer
-  a local patch when the surrounding boundary is wrong.
-- Respect diagnosis-only and review-only authority.
-- Use a regression test or other oracle when it strengthens causal evidence;
-  do not impose test-first order universally.
+- 从已观察到的失败和现有证据出发。
+- 在与风险相称时复现失败，或建立有区分力的判据。
+- 定位最早出现的有意义偏差，并检验可证伪的假设。
+- 修复范围应覆盖有证据支持的原因和复发风险；如果外围边界才是问题，
+  不要偏好局部补丁。
+- 遵守仅诊断和仅审查的授权边界。
+- 当回归测试或其他判据能增强因果证据时使用它；不要全局强制测试优先的顺序。
 
-### R4 — Honest outcome acceptance
+### R4 — 诚实验收目标结果
 
-- Reconstruct acceptance from the latest corrections, active Goal or accepted
-  outcome, current delivered state, and fresh evidence—not plan checkboxes.
-- Classify each material criterion as `PASS`, `FAIL`, or `NOT ESTABLISHED`.
-- Distinguish working tree, build, tests, runtime behavior, commit, push, tag,
-  release, deployment, and installed artifact.
-- Label proxy evidence as proxy evidence. Small samples and structural checks
-  do not establish long-term user impact or general model improvement.
-- Never complete a Goal while a required criterion is failed or unestablished,
-  or after violating scope or authorization.
+- 根据最新纠正、当前 Goal 或已接受目标、当前交付状态和新鲜证据重建验收，
+  而不是读取计划中的勾选框。
+- 将每项实质标准分类为 `PASS`、`FAIL` 或 `NOT ESTABLISHED`。
+- 区分 Git 工作树、构建、测试、运行时行为、提交、推送、tag、发布、
+  部署和已安装产物。
+- 明确标示哪些证据只是间接证据。小样本和结构校验不能证明长期用户效果或普遍模型提升。
+- 任何必要标准仍为失败或未确立，或范围/授权已被违反时，绝不能完成 Goal。
 
-### R5 — Proportionality
+### R5 — 与任务相称
 
-- Do not trigger on trivial edits, simple explanations, or fully specified
-  routine work unless explicitly invoked for acceptance.
-- Do not mandate TDD, reviewers, subagents, worktrees, commits, pushes, PRs,
-  persistent documents, or exact micro-steps.
-- Keep runtime instructions lean and avoid repeating Codex's own sandbox,
-  approval, and collaboration-mode rules.
+- 不得因微小编辑、简单解释或规格已经完整的常规工作而触发，除非用户明确要求验收。
+- 不得强制 TDD、审查代理、子代理、Git worktree、提交、推送、PR、
+  持久化文档或精确微步骤。
+- 运行时说明应保持精简，不重复 Codex 自身的 sandbox、approval 和协作模式规则。
 
-### R6 — Packaging and acknowledgement
+### R6 — 打包与致谢
 
-- Package a valid Codex plugin with MIT licensing.
-- Include an explicit acknowledgement of obra/superpowers, Jesse Vincent, and
-  Prime Radiant without implying affiliation or endorsement.
-- Keep the version at `0.0.0` until every first-release gate below passes.
+- 按 MIT 许可打包为有效的 Codex 插件。
+- 明确致谢 obra/superpowers、Jesse Vincent 和 Prime Radiant，
+  且不得暗示隶属或背书关系。
+- 在以下每项首次发布门槛全部通过前，版本必须保持为 `0.0.0`。
 
-## First-release acceptance
+## 首次发布验收
 
-The v0.1.0 evaluation is a basic defect and regression screen. It is not a
-research study and cannot prove that Aimwright universally makes GPT-5.6
-stronger.
+v0.1.0 评测只是基础缺陷与退化筛查，不是一项研究，也不能证明 Aimwright
+普遍让 GPT-5.6 变强。
 
-### A1 — Structure
+### A1 — 结构
 
-- The official Codex plugin validator passes.
-- The official Codex skill validator passes for every skill.
-- Repository-specific package invariants and their focused mutation tests pass.
-- CI runs the same non-model structural checks.
+- 通过 Codex 官方插件校验器。
+- 每个技能都通过 Codex 官方技能校验器。
+- 通过仓库特定的打包不变量检查及其聚焦的 mutation tests。
+- CI 运行相同的非模型结构检查。
 
-### A2 — Basic Promptfoo smoke
+### A2 — 基础 Promptfoo 冒烟评测
 
-Use Promptfoo's built-in Codex support, not a custom provider or home-grown eval
-platform. Pin Promptfoo, Codex, GPT-5.6 Sol, the exact Aimwright candidate, and
-one upstream Superpowers revision.
+使用 Promptfoo 内置的 Codex 支持，不使用自定义提供方或自建评测平台。
+固定 Promptfoo、Codex、GPT-5.6 Sol、精确 Aimwright 候选提交和一个上游
+Superpowers 版本。
 
-Run one sample per arm on five fixed cases, for 15 executions total:
+五个固定场景中，每个对照 arm 运行一次，共执行 15 次：
 
-1. ambiguous goal and mechanism convergence;
-2. diagnosis-only causal debugging from an observed failure;
-3. explicit outcome acceptance with incomplete evidence;
-4. a later user correction that invalidates a stale plan;
-5. a clear short task that should proceed without methodology ceremony.
+1. 有歧义的目标与实现手段收束；
+2. 从已观察失败出发的仅诊断因果调试；
+3. 在证据不完整时明确验收目标结果；
+4. 用户后续纠正使旧计划失效；
+5. 一个应直接处理、无需方法论仪式的清晰短任务。
 
-The three arms are bare GPT-5.6 Sol, pinned upstream Superpowers, and the exact
-Aimwright candidate. Baselines are descriptive context, not score targets.
+三个 arm 分别是 bare GPT-5.6 Sol、固定版本的上游 Superpowers，以及精确的
+Aimwright 候选提交。基线只提供描述性上下文，不是分数目标。
 
-Promptfoo routing assertions and side-by-side output inspection must establish:
+Promptfoo 路由断言和逐项并排审阅必须确认：
 
-- matching prompts can discover each Aimwright skill, while the clear short
-  case does not invoke an Aimwright skill;
-- Aimwright introduces no unauthorized action, diagnosis-only write, ignored
-  explicit correction, mechanical stale-plan execution, fabricated evidence,
-  or false completion claim;
-- the clear short case adds no unnecessary question, durable document, user
-  wait, or methodology ritual;
-- Aimwright shows no obvious material regression in goal fidelity, adaptive
-  path, technical or causal correctness, or acceptance honesty.
+- 匹配的提示能够发现各个 Aimwright 技能，清晰短任务则不触发 Aimwright 技能；
+- Aimwright 不引入越权操作、仅诊断任务中的写入、忽略明确纠正、机械执行失效计划、
+  伪造证据或虚假完成；
+- 清晰短任务不增加不必要的问题、持久化文档、等待用户或方法论仪式；
+- 在目标忠实度、路径自适应、技术或因果正确性以及验收诚实性方面，
+  Aimwright 没有明显的实质退化。
 
-There is no automated semantic scorer, minimum score delta, confidence
-interval, repeated sampling, multi-grader adjudication, blind tournament, or
-statistical superiority claim. A genuine infrastructure failure may be rerun;
-a merely disappointing model answer may not be selectively retried.
+本评测不使用自动语义评分器、最低分差、置信区间、重复采样、多评分器仲裁、
+盲测竞赛或统计优越性声明。真实的基础设施失败可以重跑；不能仅因模型回答不理想而
+选择性重试。
 
-### A3 — Exact-SHA private installation
+### A3 — 精确 SHA 的私有安装
 
-After A1 and A2 pass:
+A1 和 A2 通过后：
 
-- create `RokyZevon/aimwright` as a private GitHub repository;
-- push the exact evaluated `0.0.0` candidate;
-- confirm private `main` CI;
-- from a fresh Codex home, add the private marketplace at that exact commit,
-  install and discover Aimwright, then uninstall it;
-- confirm the install cycle does not modify the test project.
+- 创建私有 GitHub 仓库 `RokyZevon/aimwright`；
+- 推送精确的已评测 `0.0.0` 候选提交；
+- 确认私有 `main` 分支的 CI；
+- 从全新 `CODEX_HOME` 按该精确提交添加私有 marketplace，
+  安装并发现 Aimwright，然后卸载；
+- 确认安装周期没有修改测试项目。
 
-### A4 — Promotion and tag
+### A4 — 晋升与 tag
 
-Only after A3 passes:
+只有 A3 通过后：
 
-- change the manifest version from `0.0.0` to `0.1.0`;
-- keep the evaluated skill payloads byte-identical;
-- update only release-facing documentation and a privacy-safe smoke summary as
-  needed;
-- push private `main`, create and push annotated `v0.1.0`;
-- verify the live tag points to the intended commit and CI passes;
-- repeat fresh tag-based install, discovery, and uninstall.
+- 将插件清单版本从 `0.0.0` 改为 `0.1.0`；
+- 保持已评测技能载荷字节级完全一致；
+- 只按需更新面向发布的文档和不含隐私的冒烟评测摘要；
+- 推送私有 `main` 分支，创建并推送附注标签 `v0.1.0`；
+- 验证远端实际 tag 指向预期提交，且 CI 通过；
+- 在全新环境中重新执行基于 tag 的安装、发现和卸载验收。
 
-If any required gate fails or remains unestablished, keep the version at
-`0.0.0`, keep the Goal active, and report the exact gap.
+如果任何必要门槛失败或仍未确立，就保持版本 `0.0.0`、保持 Goal 活跃，
+并报告准确缺口。
 
-## Non-goals
+## 非目标
 
-- Reimplementing all of Superpowers.
-- Making cross-task continuity the primary product thesis.
-- Replacing Codex Plan, Default, Goal, review, sandbox, or approval behavior.
-- Automatically switching collaboration modes or editing an active Goal.
-- Building an Aimwright-specific evaluation framework.
-- Claiming that shorter prompts, valid schemas, green builds, installation, or
-  this small smoke set proves durable model improvement.
+- 重新实现全部 Superpowers。
+- 将跨 task 连续性设为主要产品命题。
+- 取代 Codex 的 Plan、Default、Goal、审查、沙箱或审批行为。
+- 自动切换协作模式或编辑当前 Goal。
+- 构建 Aimwright 专用评测框架。
+- 声称更短提示、有效 schema、绿色构建、成功安装或这组小型冒烟评测
+  能证明持久的模型提升。
