@@ -90,6 +90,25 @@ Superpowers 6.2.0，或会改善真实编码任务。
   `aimwright:prove-outcome`，路径均指向该全新缓存。
 - 插件与 marketplace 随后成功移除，列表恢复为空；隔离 Git 仓库保持干净。
 
+## 发布 tag、实际 tag 安装与 Release
+
+- 晋升提交 `6d643f70666df3065b2e343bb29474c38f792bed` 将清单改为
+  `0.2.0`，skills tree 仍为
+  `f1531ebc6276d21a23539f236d222e3361ef9637`；发布 plugin tree 为
+  `a23e196d456d5f766e82637a1b3255a49eb34cd0`。
+- `main` 与 `release/v0.2.0` 均 fast-forward 到晋升提交。main 的 CI 运行
+  `30191457943` 通过。
+- 附注 tag `v0.2.0` 的 tag object 为
+  `1ce3989e7531260ea5f490544bdf168881bac0fb`，peeled commit 为晋升提交；
+  tag CI 运行 `30191504136` 通过。
+- 在第三个全新 `HOME`/`CODEX_HOME` 中按实际 `v0.2.0` ref 添加 marketplace；
+  checkout 保留附注 tag，HEAD、skills tree 和 plugin tree 均与发布状态一致。
+  Aimwright `0.2.0` 成功安装，模型可见输入恰好列出三个 Aimwright skill，安装缓存
+  与 tag 插件逐字节一致；卸载后列表为空，隔离 Git 仓库保持干净。
+- [GitHub Release `Aimwright v0.2.0`](https://github.com/RokyZevon/aimwright/releases/tag/v0.2.0)
+  已发布，非 draft、非 prerelease，并标记为 latest；Release 指向同一 tag，正文
+  包含声明边界、安装命令和 Superpowers 6.2.0 致谢。
+
 ## 声明边界
 
 C3 只支持“在这个固定 E1 场景中，更可靠地明确构造了文本存在但消费者仍可能忽略的

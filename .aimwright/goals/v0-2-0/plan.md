@@ -37,6 +37,11 @@
 - 远端候选分支精确指向 `63a7d7c81bec3b569a5298deb0fd0cebd333beb3`，CI
   `30191199860` 已通过。在全新 `HOME`/`CODEX_HOME` 中按该 SHA 安装、发现、模型
   可见输入、逐字节载荷和卸载检查全部通过，隔离 Git 仓库保持干净。
+- 晋升提交 `6d643f70666df3065b2e343bb29474c38f792bed` 保持 skills tree 不变，
+  以 `0.2.0` 通过发布分支与 main CI。附注 tag `v0.2.0` 的 peeled commit 为该
+  晋升提交，tag CI `30191504136` 通过，实际 tag 的全新安装/卸载检查通过。
+- GitHub Release `Aimwright v0.2.0` 已发布，非 draft、非 prerelease、为 latest，
+  指向同一 tag；仓库保持 public，默认分支保持 main。
 
 ## 当前执行路径
 
@@ -57,9 +62,8 @@
 
 ## 下一具体里程碑
 
-将插件清单晋升为 `0.2.0`，保持 skills tree 不变，完成发布态校验和精确发布 SHA
-安装；确认 `origin/main` 未漂移后 fast-forward main，再创建附注 tag 与 GitHub
-Release，并按实际 tag 做另一轮全新安装。
+本次 v0.2.0 发布合同已完成。后续只从真实编码使用中收集具体收益或退化案例，据此
+修改、压缩或删除指令；不要把本次小型筛查外推成普遍模型提升。
 
 ## 已否决路径
 
@@ -71,7 +75,9 @@ Release，并按实际 tag 做另一轮全新安装。
 
 ## 证据缺口
 
-- 尚未晋升版本并验证最终 main、tag、tag CI、实际 tag 安装与 GitHub Release。
+- 本次发布合同没有未完成的必需项。
+- Aimwright 对真实编码任务的长期净效果仍为 `NOT ESTABLISHED`；这是有意保留的
+  外部有效性边界，不是继续扩大本次基础 eval 的理由。
 
 ## 重新规划触发条件
 
