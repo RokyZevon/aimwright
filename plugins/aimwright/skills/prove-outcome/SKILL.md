@@ -39,7 +39,8 @@ For evidence intended to protect behavior, name a realistic wrong state that
 should make the check fail and ensure its expected result is independent of the
 suspect implementation. A check that only detects a deliberate source,
 constant, prompt, or wording change is structural evidence, not behavioral
-proof.
+proof. For an instruction change, the consumer may ignore a present line while
+every text check stays green; test the consumer's behavior.
 
 Builds, tests, static checks, and small samples establish only what they
 exercise—not automatic downstream impact, production behavior, or durable model
