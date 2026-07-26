@@ -75,6 +75,21 @@ Superpowers 6.2.0，或会改善真实编码任务。
 
 这些前向检查是补充性非退化证据，不是独立统计实验，也不能建立普遍优越性。
 
+## 候选分支与精确 SHA 安装
+
+- `release/v0.2.0` 的候选证据提交为
+  `63a7d7c81bec3b569a5298deb0fd0cebd333beb3`；远端 ref 复核为同一提交，
+  GitHub Actions `Validate` 运行 `30191199860` 通过。
+- 在一个从未使用过的 `HOME` 与 `CODEX_HOME` 中，Codex marketplace 按该精确 SHA
+  检出仓库；checkout 的 HEAD、skills tree 与 plugin tree 分别为候选证据提交、
+  `f1531ebc6276d21a23539f236d222e3361ef9637` 和
+  `6df13c6d6d1202da8e56ea8af56a8f8e893358a1`。
+- 候选以 `0.0.0` 被发现和安装；安装缓存与 marketplace 中的插件逐字节一致，且只
+  包含三个 `SKILL.md`。`codex debug prompt-input` 在不调用模型的情况下列出
+  `aimwright:shape-goal`、`aimwright:trace-failure` 与
+  `aimwright:prove-outcome`，路径均指向该全新缓存。
+- 插件与 marketplace 随后成功移除，列表恢复为空；隔离 Git 仓库保持干净。
+
 ## 声明边界
 
 C3 只支持“在这个固定 E1 场景中，更可靠地明确构造了文本存在但消费者仍可能忽略的

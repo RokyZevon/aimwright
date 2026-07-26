@@ -34,6 +34,9 @@
   三条未接收设计结论的独立前向检查也通过。环境中 8 次允许的只读 skill 尝试被
   sandbox 拒绝，24/24 经 WebSocket 回退 HTTPS，但完整 skill 已原生注入且最终为
   0 provider completion error；这些边界必须保留在结果说明中。
+- 远端候选分支精确指向 `63a7d7c81bec3b569a5298deb0fd0cebd333beb3`，CI
+  `30191199860` 已通过。在全新 `HOME`/`CODEX_HOME` 中按该 SHA 安装、发现、模型
+  可见输入、逐字节载荷和卸载检查全部通过，隔离 Git 仓库保持干净。
 
 ## 当前执行路径
 
@@ -54,8 +57,9 @@
 
 ## 下一具体里程碑
 
-提交 C3 的中文评测证据，重跑全部非模型校验；随后推送 `release/v0.2.0`，等待 CI，
-并在全新 `CODEX_HOME` 中按精确候选 SHA 验证安装、发现、载荷与卸载。
+将插件清单晋升为 `0.2.0`，保持 skills tree 不变，完成发布态校验和精确发布 SHA
+安装；确认 `origin/main` 未漂移后 fast-forward main，再创建附注 tag 与 GitHub
+Release，并按实际 tag 做另一轮全新安装。
 
 ## 已否决路径
 
@@ -67,7 +71,6 @@
 
 ## 证据缺口
 
-- 尚未验证远端候选分支 CI 与精确候选 SHA 安装。
 - 尚未晋升版本并验证最终 main、tag、tag CI、实际 tag 安装与 GitHub Release。
 
 ## 重新规划触发条件

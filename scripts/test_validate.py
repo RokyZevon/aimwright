@@ -215,6 +215,10 @@ class ValidatorMutationTests(unittest.TestCase):
                     "未发布的 `0.0.0` 候选版本",
                     "当前版本：`0.2.0`",
                     1,
+                ).replace(
+                    "--ref v0.2.0",
+                    "--ref v0.1.0",
+                    1,
                 ),
                 encoding="utf-8",
             )
