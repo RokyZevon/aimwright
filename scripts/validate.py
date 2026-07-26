@@ -535,7 +535,7 @@ class Validator:
                 "# Aimwright v0.2.0 基础行为筛查结果",
                 "状态：通过",
                 "24/24",
-                "0 个 provider error",
+                "0 个 provider completion error",
                 "候选提交",
                 "skills tree",
                 "18 个正向正式 session",

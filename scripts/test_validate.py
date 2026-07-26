@@ -187,6 +187,16 @@ class ValidatorMutationTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
+            results = root / "evals/RESULTS.md"
+            historical_heading = "# Aimwright v0.1.0 基础冒烟评测结果"
+            _, historical = results.read_text(encoding="utf-8").split(
+                historical_heading,
+                1,
+            )
+            results.write_text(
+                historical_heading + historical,
+                encoding="utf-8",
+            )
 
         self.assert_mutation_rejected(
             mutate,

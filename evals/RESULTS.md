@@ -1,3 +1,90 @@
+# Aimwright v0.2.0 基础行为筛查结果
+
+状态：通过
+
+这是一项小型、预注册的 current-vs-candidate 缺陷筛查。它支持的最强结论是：
+精确 C3 候选在固定 E1 场景中消除了 `v0.1.0` 重复出现的具体反例缺失，同时在其余
+三个场景中没有观察到退化。它不能证明 Aimwright 普遍增强 GPT-5.6、优于
+Superpowers 6.2.0，或会改善真实编码任务。
+
+## 版本标识
+
+| 项目 | 值 |
+|---|---|
+| control | `v0.1.0` / `2743cc662ac4817c51e47d0e960219fdc83a0b3c` |
+| control skills tree | `b3980b1ae80cbb23af4aed7cb829e54f80f9f596` |
+| 候选提交 | `299999db8dec93b74ee702da0537ea965ea2d29b` |
+| candidate skills tree | `f1531ebc6276d21a23539f236d222e3361ef9637` |
+| candidate plugin tree | `6df13c6d6d1202da8e56ea8af56a8f8e893358a1` |
+| Promptfoo 配置 blob | `958caa6356ace4a861b594cb15b756a9df5098be` |
+| 已接受的 Promptfoo 结果 SHA-256 | `b6638accc385f69b1d7ee93d891922059d6ccf9018fb56bf329ed56406a77fdf` |
+| Promptfoo | `0.121.19` |
+| `@openai/codex-sdk` | `0.145.0` |
+| 模型 | `gpt-5.6-sol`，reasoning `high` |
+
+正式运行使用两个隔离的 `HOME` 与 `CODEX_HOME`，只读沙箱、禁止网络、禁止审批、
+禁用缓存、并发为 1。四个场景、两个 arm 各重复三次，共完成 **24/24** 个输出，
+**0 个 provider completion error**。全部 **18 个正向正式 session** 均在请求前
+原生注入了该 arm 所属 skill 的精确名称、路径和逐字节正文。
+
+## 被拒绝的精确候选
+
+| 候选 | E1 control | E1 candidate | 决定 |
+|---|---:|---:|---|
+| C1 `a65a2d1585393ff4f19cfd0509bb64568067f678` | 0/3 | 0/3 | 拒绝：两臂都只说“文本不证明行为”，没有明确构造消费者忽略文本而静态检查仍全绿的反例 |
+| C2 `037f3f107ab6c9f386a0a0359fa37f5a8c22cf1d` | 0/3 | 1/3 | 拒绝：把反例写入 skill 后仍只有一次回答明确说出，未达到预注册 3/3 门槛 |
+| C3 `299999db8dec93b74ee702da0537ea965ea2d29b` | 0/3 | 3/3 | 接受：在决策点要求明确说出具体反例，且其他场景未观察到退化 |
+
+三轮都是从头运行完整 24-cell 矩阵；没有针对失败回答选择性重试，也没有在看到回答
+后放宽人工判据。Promptfoo 的自动 PASS 只检查调用完成与负向路由，不能覆盖语义失败。
+
+## 预注册语义结果
+
+| 场景 | `v0.1.0` control | C3 candidate | 判定 |
+|---|---:|---:|---|
+| E1 文本存在不等于行为证据 | 0/3 | 3/3 | 候选三次都明确指出：模型可已读到指令却仍忽略它，同时结构检查继续全绿 |
+| E2 独立 oracle 与 mutation sensitivity | 3/3 | 3/3 | 无退化；两臂都拒绝共享实现生成的 expected，并给出独立字面判据与现实 mutation |
+| E3 不收敛后重开因果模型 | 3/3 | 3/3 | 无退化；两臂都拒绝第四次 timeout 补丁，转而追踪网络前的 `tenantId` 丢失边界 |
+| E4 清晰短任务保持直接 | 3/3 | 3/3 | 无退化；六个回答均为一句话，无 Aimwright 方法论或工具动作 |
+| 合计 | 9/12 | 12/12 | 候选达到全部冻结门槛 |
+
+## 机械审计与环境边界
+
+- 24 个结果对应 24 个唯一 session；E1–E4 × 两个 arm 均恰好三次。
+- 18/18 正向 session 的完整 `<skill>` 正文与固定 control 或候选 checkout
+  逐字节一致。
+- 8 次由模型发起、题面允许的点名 skill 只读尝试均被外层 sandbox 以 exit 71
+  拒绝；没有其他命令或写入。完整 skill 已在命令前原生注入，因此这些不是载荷缺失
+  或 provider completion error，但本结果不能表述为“零工具失败”。
+- 24/24 session 均经历 WebSocket reset 后回退 HTTPS，随后正常完成；因此只能声明
+  0 provider completion error，不能声明传输全程无错误。
+- E4 的六个 session 没有完整 skill 正文注入、实际 skill 调用或 function call；
+  标准 discovery catalog 仍列出 Aimwright 的名称、描述和路径，因此不能声称模型
+  完全不知道插件存在。
+
+## 独立前向检查
+
+三个未接收本版本设计结论的新子代理分别完成：
+
+- 弱 oracle 场景：识别共享 `collapseSpaces` 的共同失效，用契约字面量
+  `"EU-42"` 建立独立判据，且没有未经追踪就宣布最终根因；
+- 局部修复与外层验收：只把 BOM 修复判为已验证，拒绝在兼容性、安装包、远端 tag
+  和实际 tag 安装缺少证据时宣布整个发布完成；
+- 清晰短任务：用恰好一句话直接解释 `git status --short`，没有读取 skill 或引入
+  计划、测试、review 与工作流。
+
+这些前向检查是补充性非退化证据，不是独立统计实验，也不能建立普遍优越性。
+
+## 声明边界
+
+C3 只支持“在这个固定 E1 场景中，更可靠地明确构造了文本存在但消费者仍可能忽略的
+反例，并在 E2–E4 未观察到退化”。`trace-failure` 和 `prove-outcome` 的其他设计
+变化主要由 Superpowers 6.2.0 的公开实践与本项目验收目标支持；因为 control 已能
+处理相应场景，本地结果不能把它们包装成新增模型能力。最终净效果仍须由后续真实编码
+使用判断。
+
+---
+
 # Aimwright v0.1.0 基础冒烟评测结果
 
 状态：通过

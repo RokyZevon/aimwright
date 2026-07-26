@@ -22,16 +22,17 @@ Aimwright 是一个面向 GPT-5.6 的轻量级 Codex 工作流插件。它聚焦
 ### 0.2.0 候选变化
 
 本版本保持 `shape-goal` 及 Plan/Goal bridge 不变。`trace-failure` 与
-`prove-outcome` 从 `v0.1.0` 的合计 1,073 个英文单词减至 1,035 个，减少约 3.5%；
+`prove-outcome` 从 `v0.1.0` 的合计 1,073 个英文单词减至 1,060 个，减少约 1.2%；
 同时把“判据本身也可能有错”“现实错误能否让检查失败”“局部复验不能替代外层验收”
 放到实际作判断的位置。没有新增 skill、reference、固定轮次或强制方法链。
 
 预发布 control 探针已经表明 `v0.1.0` 能正确处理这些原则，因此更短的候选不能被
 描述为普遍新增模型能力。第一份精确候选的正式评测发现，control 与候选虽然都知道
 “文本不等于行为”，却都没有明确构造“模型忽略文本、静态检查仍全绿”的反例，因此
-该候选被拒绝。下一候选只在 `prove-outcome` 的对应决策点补充这一约束，并必须从头
-通过完整对照。即使通过，也只支持这个固定场景的定向修正；真实净效果仍以之后的实际
-编码使用为准。
+该候选被拒绝。第二份候选把反例写入 skill 后仍只有 1/3 回答明确说出，也被拒绝。
+第三份精确候选只在 `prove-outcome` 的对应决策点要求明确说出具体反例；从头运行的
+完整对照中，candidate 从 control 的 0/3 提升至 3/3，其他三个固定场景未观察到
+退化。它只支持这个固定场景的定向修正；真实净效果仍以之后的实际编码使用为准。
 
 ## Plan、Default 与 Goal
 
@@ -97,7 +98,8 @@ codex plugin marketplace remove aimwright
 保留在 [`.aimwright/goals/first-release/spec.md`](.aimwright/goals/first-release/spec.md)
 作为历史证据。研究依据位于 [`docs/research.md`](docs/research.md)。基础 Promptfoo
 行为筛查、精确依赖以及有意收窄的结论边界，记录在
-[`evals/README.md`](evals/README.md)。
+[`evals/README.md`](evals/README.md)，当前结果记录在
+[`evals/RESULTS.md`](evals/RESULTS.md)。
 
 通过结构校验、成功安装或使用更短的提示词，都不能证明模型表现更好。Aimwright
 首发版本使用五个隔离场景对照裸 GPT-5.6 Sol、固定上游 Superpowers 和候选版本。
