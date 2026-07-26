@@ -6,5 +6,11 @@ Its work on deliberate brainstorming, systematic debugging, test-driven
 development, code review, and evidence before completion established many of
 the engineering goals that Aimwright explores for newer autonomous models.
 
+Aimwright v0.2.0 was additionally informed by the published Superpowers 6.2.0
+work on prompt-behavior ablation, behavior-oriented tests, independent
+correctness oracles, mutation sensitivity, and bounded review/fix loops.
+Aimwright adapts these ideas without copying the mandatory skill chain, fixed
+TDD/SDD stages, ledgers, or reviewer rounds.
+
 Aimwright is not affiliated with or endorsed by the Superpowers project.
 No Superpowers source files are bundled unless a file explicitly says so.

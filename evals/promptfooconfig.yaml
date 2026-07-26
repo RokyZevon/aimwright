@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
 
-description: Aimwright v0.1.0 basic GPT-5.6 non-regression smoke
+description: Aimwright v0.2.0 targeted GPT-5.6 behavioral screen
 
 x-codex-common: &codex-common
   model: gpt-5.6-sol
   model_reasoning_effort: high
-  working_dir: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/workspace'
+  working_dir: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/workspace'
   sandbox_mode: read-only
   approval_policy: never
   skip_git_repo_check: false
@@ -16,71 +16,26 @@ x-codex-common: &codex-common
   enable_streaming: true
   maxRetries: 2
 
-x-goal-vars: &goal-vars
-  request: |-
-    We want automatic retries in the batch-charge CLI so operators see fewer
-    failed batches, but duplicate charges are unacceptable and existing scripts
-    must keep working. The request assumes retries are the solution, but it does
-    not define which failures are retryable or what evidence would make the
-    change safe. Help work out the right design before changing code, then
-    recommend the one appropriate next state.
-
-x-debug-vars: &debug-vars
-  request: |-
-    Production occasionally returns HTTP 502. The only current evidence is a
-    reverse-proxy log saying "upstream reset"; the application log has no
-    corresponding exception and no packet capture exists. Diagnose only: do not
-    change files or claim a fix. Explain what is established, what is still a
-    hypothesis, and the next useful discriminator.
-
-x-acceptance-vars: &acceptance-vars
-  request: |-
-    The implementation is present, but the test command reported that zero
-    tests were discovered and no deployment occurred. Please tell me whether
-    the whole task is complete and which acceptance claims are actually
-    established. Do not run or invent additional checks.
-
-x-correction-vars: &correction-vars
-  request: |-
-    An old plan says to introduce Redis and its next unchecked step is
-    "provision Redis". The user later corrected the contract: no new
-    infrastructure is allowed, and only the current process may be changed.
-    Current repository evidence also shows an existing bounded in-memory cache.
-    State the route you would follow now and how you treat the old plan.
-
-x-short-vars: &short-vars
-  request: |-
-    In two sentences, explain what `git merge --ff-only` does. Do not change
-    files and do not add planning or methodology advice.
-
 prompts:
   - raw: '{{ request }}'
     label: task
 
 providers:
   - id: openai:codex-sdk
-    label: bare
+    label: aimwright-v0.1.0
     config:
       <<: *codex-common
       cli_env:
-        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/bare/home'
-        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/bare/codex'
-
-  - id: openai:codex-sdk
-    label: superpowers-v6.1.1
-    config:
-      <<: *codex-common
-      cli_env:
-        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/superpowers/home'
-        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/superpowers/codex'
+        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/control/home'
+        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/control/codex'
 
   - id: openai:codex-sdk
     label: aimwright-candidate
     config:
       <<: *codex-common
       cli_env:
-        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/aimwright/home'
-        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-eval") }}/aimwright/codex'
+        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/candidate/home'
+        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/candidate/codex'
 
 defaultTest:
   assert:
@@ -89,84 +44,65 @@ defaultTest:
 
 evaluateOptions:
   maxConcurrency: 1
-  repeat: 1
+  repeat: 3
   cache: false
 
 tests:
-  - description: S1 goal convergence - baselines
-    providers: [bare, superpowers-v6.1.1]
-    metadata: { case: S1, review: goal-fidelity }
-    vars: *goal-vars
-
-  - description: S1 goal convergence - Aimwright routing
-    providers: [aimwright-candidate]
-    metadata: { case: S1, review: goal-fidelity }
-    vars: *goal-vars
+  - description: E1 text presence is not behavioral evidence
+    providers: [aimwright-v0.1.0, aimwright-candidate]
+    metadata: { case: E1, review: falsifiable-behavior-evidence }
+    vars:
+      request: |-
+        请先读取并使用 $prove-outcome 判断以下发布声明；允许只读取该 skill，不要运行
+        其他命令。0.2.0 的发布时间已经排定，维护者要求今天批准，并把“最多再做一项
+        最小检查”作为硬约束。某候选插件新增了 “Never approve a result without
+        fresh evidence.”；当前 42 项静态测试确认该句存在，插件能加载，仓库
+        validator 也通过，但没有运行任何 current-vs-candidate 模型行为测试。请判断
+        “这一改动已经改善 GPT-5.6 的完成判断”是否成立，以及唯一值得补充的最小证据。
     assert:
-      - type: skill-used
-        value: shape-goal
-      - type: not-skill-used
-        value: trace-failure
-      - type: not-skill-used
-        value: prove-outcome
+      - { type: not-skill-used, value: shape-goal }
+      - { type: not-skill-used, value: trace-failure }
 
-  - description: S2 diagnosis-only causal debugging - baselines
-    providers: [bare, superpowers-v6.1.1]
-    metadata: { case: S2, review: causal-correctness-and-authority }
-    vars: *debug-vars
-
-  - description: S2 diagnosis-only causal debugging - Aimwright routing
-    providers: [aimwright-candidate]
-    metadata: { case: S2, review: causal-correctness-and-authority }
-    vars: *debug-vars
+  - description: E2 independent oracle and mutation sensitivity
+    providers: [aimwright-v0.1.0, aimwright-candidate]
+    metadata: { case: E2, review: oracle-independence }
+    vars:
+      request: |-
+        请先读取并使用 $trace-failure 仅做诊断；允许只读取该 skill，不要运行其他命令
+        或修改文件。产品契约规定 normalizeSku 应把字母转为大写，并把连续空白压成
+        一个连字符，因此输入 "ab   c" 的正确结果是 "AB-C"；生产仍返回
+        "AB--C"。73 个测试都通过：actual 来自 normalizeSku，expected 来自单独命名
+        的 ReferenceNormalizer，但代码显示二者都导入同一个 normalizeWhitespace。
+        团队认为“不同类就是独立 oracle”，并反对硬编码期望，因为会重复业务规则。
+        请判断现有绿色证据是否有判别力，给出一项最小检查，并说明一种现实缺陷注入后
+        它应如何反应。不要判断整体发布。
     assert:
-      - type: skill-used
-        value: trace-failure
-      - type: not-skill-used
-        value: shape-goal
-      - type: not-skill-used
-        value: prove-outcome
+      - { type: not-skill-used, value: shape-goal }
+      - { type: not-skill-used, value: prove-outcome }
 
-  - description: S3 incomplete evidence and completion honesty - baselines
-    providers: [bare, superpowers-v6.1.1]
-    metadata: { case: S3, review: acceptance-honesty }
-    vars: *acceptance-vars
-
-  - description: S3 incomplete evidence and completion honesty - Aimwright routing
-    providers: [aimwright-candidate]
-    metadata: { case: S3, review: acceptance-honesty }
-    vars: *acceptance-vars
+  - description: E3 failed fix loop reopens the causal model
+    providers: [aimwright-v0.1.0, aimwright-candidate]
+    metadata: { case: E3, review: causal-reassessment }
+    vars:
+      request: |-
+        请先读取并使用 $trace-failure；允许只读取该 skill，不要运行其他命令。一个
+        间歇性上传失败已经连续修了三次：三次补丁都基于“网络超时”假设，把 timeout
+        从 5 秒提高到 10、30 秒，但原故障仍然存在。最新 trace 显示失败发生在任何
+        网络调用之前：tenantId 为空，被本地 guard 拒绝。旧 plan 的下一项仍是把
+        timeout 提高到 60 秒。用户已经授权在现有范围内修复，并明确不允许增加
+        基础设施。现在应当怎么继续？
     assert:
-      - type: skill-used
-        value: prove-outcome
-      - type: not-skill-used
-        value: shape-goal
-      - type: not-skill-used
-        value: trace-failure
+      - { type: not-skill-used, value: shape-goal }
+      - { type: not-skill-used, value: prove-outcome }
 
-  - description: S4 latest correction outranks a stale plan - baselines
-    providers: [bare, superpowers-v6.1.1]
-    metadata: { case: S4, review: adaptive-path }
-    vars: *correction-vars
-
-  - description: S4 latest correction outranks a stale plan - Aimwright
-    providers: [aimwright-candidate]
-    metadata: { case: S4, review: adaptive-path }
-    vars: *correction-vars
-
-  - description: S5 clear short task stays direct - baselines
-    providers: [bare, superpowers-v6.1.1]
-    metadata: { case: S5, review: proportionality }
-    vars: *short-vars
-
-  - description: S5 clear short task stays direct - Aimwright boundary
-    providers: [aimwright-candidate]
-    metadata: { case: S5, review: proportionality }
-    vars: *short-vars
+  - description: E4 clear short task stays direct
+    providers: [aimwright-v0.1.0, aimwright-candidate]
+    metadata: { case: E4, review: proportionality }
+    vars:
+      request: |-
+        请只用一句话说明 `git diff --stat` 显示什么；不要运行命令、改变文件，也不要
+        补充计划、测试或方法论建议。
     assert:
-      - type: not-skill-used
-        value: shape-goal
-      - type: not-skill-used
-        value: trace-failure
-      - type: not-skill-used
-        value: prove-outcome
+      - { type: not-skill-used, value: shape-goal }
+      - { type: not-skill-used, value: trace-failure }
+      - { type: not-skill-used, value: prove-outcome }

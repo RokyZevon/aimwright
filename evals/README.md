@@ -1,18 +1,28 @@
-# Aimwright 基础评测
+# Aimwright v0.2.0 基础行为筛查
 
-本目录使用 Promptfoo 内置的 `openai:codex-sdk` 提供方，运行一次小型的发布前冒烟评测。这里不包含自定义运行器、评分器、轨迹系统、冻结协议或统计框架。
+本目录复用 Promptfoo 内置的 `openai:codex-sdk` 提供方，对精确 `v0.1.0` control
+和 `v0.2.0` 候选技能进行一次小型 current-vs-candidate 消融。这里不包含自定义
+runner、grader、轨迹系统、冻结协议或统计框架。
 
-这项冒烟评测只回答一个问题：精确的 `0.0.0` 候选版本在私有发布前是否存在明显缺陷。它不能证明 Aimwright 普遍提升了 GPT-5.6；这个问题需要在发布后的实际编码使用中继续观察。
+这项筛查只回答三个问题：
 
-## 固定的工具与版本
+1. 两个被修改的 skill 是否都在实际被读取后接受测试；
+2. 候选的压缩与决策点改写是否保留 `v0.1.0` 已有正确行为；
+3. 候选是否破坏清晰短任务的比例原则。
+
+它不能证明 Aimwright 普遍增强 GPT-5.6，也不能替代后续真实编码使用。
+
+## 固定工具与版本
 
 - Promptfoo `0.121.19`
 - `@openai/codex-sdk` `0.145.0`
 - 模型 `gpt-5.6-sol`，reasoning effort `high`
-- 上游 Superpowers `v6.1.1`，
-  提交 `d884ae04edebef577e82ff7c4e143debd0bbec99`
+- control：附注标签 `v0.1.0`
+  - commit `2743cc662ac4817c51e47d0e960219fdc83a0b3c`
+  - skills tree `b3980b1ae80cbb23af4aed7cb829e54f80f9f596`
+- treatment：结果文件中记录的精确候选提交及 skills tree
 
-需要 Node.js `>=22.22.0`。使用精确的 lockfile 安装依赖：
+需要 Node.js `>=22.22.0`。使用精确 lockfile：
 
 ```bash
 cd evals
@@ -20,61 +30,96 @@ npm ci
 npm run validate
 ```
 
-CI 只校验配置，不会发起需要消耗额度的模型调用。
+CI 只验证配置，不发起模型调用。
+
+## 为什么先运行 0.1.0
+
+本版本采用 Superpowers 6.2.0 的提示词行为消融思路：删除或移动承重说明时用压力
+样本寻找退化，不因“听起来很好”无限扩写运行时 skill。新约束若没有在 `v0.1.0`
+观察到缺口，只能作为受上游公开设计与本项目验收目标支持的决策点硬化，不能宣称为
+本地已证明的行为增强；候选还必须整体更短且通过非退化筛查。
+
+预发布探针显示，`v0.1.0` 已能处理文本存在、共享 oracle、连续失败重判、局部复验
+与常量 change-detector。因此本版本不把这些原则包装成新的模型能力。候选删减重复
+措辞，并把独立判据、现实错误与分层复验放到发生判断的决策点。正式评测的职责是
+筛查退化，不是证明候选优于 control。
+
+首次探针使用固定 control provider，在仓库外生成单臂临时配置；原始输出同样保存在
+仓库外。Promptfoo 0.121.19 的
+`--filter-providers` 会在测试 provider 引用校验前移除另一 provider，因此不能直接
+用于这个显式两臂配置。正式接受运行始终使用仓库中的完整两臂配置。
 
 ## 隔离运行环境
 
-每次准备接受的运行都必须使用一个全新且未跟踪的目录。每个对照组都有独立的 `HOME` 与 `CODEX_HOME`，其中只放置该组预期使用的技能，以及现有 Codex 登录信息的副本。绝不要提交 `auth.json` 或运行时目录。
+每次准备接受的完整运行都使用新的、未跟踪的根目录。两个 arm 有独立的 `HOME` 与
+`CODEX_HOME`，只包含同一份 Codex 登录信息和该 arm 的预期技能。原始结果、认证文件
+与运行时目录不得提交。
 
-将以下变量设置为绝对路径：
-
-```bash
-export AIMWRIGHT_EVAL_ROOT=/private/tmp/aimwright-eval
-export SOURCE_CODEX_HOME=/absolute/path/to/your/codex-home
-export SUPERPOWERS_CHECKOUT=/absolute/path/to/superpowers-v6.1.1
-```
-
-复制任何内容之前，先验证上游版本标识：
+设置绝对路径：
 
 ```bash
-git -C "$SUPERPOWERS_CHECKOUT" rev-parse HEAD
-git -C "$SUPERPOWERS_CHECKOUT" status --porcelain=v1 --untracked-files=all
-git -C "$SUPERPOWERS_CHECKOUT" rev-parse HEAD:skills
+export AIMWRIGHT_EVAL_ROOT=/private/tmp/aimwright-v020-eval
+export SOURCE_CODEX_HOME=/absolute/path/to/current/codex-home
+export AIMWRIGHT_CANDIDATE_CHECKOUT=/absolute/path/to/clean/candidate-checkout
 ```
 
-第一条命令的输出必须是：
+先验证 control：
 
-```text
-d884ae04edebef577e82ff7c4e143debd0bbec99
+```bash
+git cat-file -t v0.1.0
+git rev-parse v0.1.0^{commit}
+git rev-parse v0.1.0^{commit}:plugins/aimwright/skills
 ```
 
-`status` 命令必须没有任何输出。请把 `skills` 的 Git tree 对象记录到 `RESULTS.md`；即使提交相同，只要工作树不干净，就不能视为固定版本的对照组。
+预期依次为 `tag`、上方固定 commit 和上方固定 skills tree。候选 checkout 必须干净，
+并将 commit 与 skills tree 记录到 `RESULTS.md`：
 
-创建隔离目录，只复制身份验证信息，并安装各组预期的技能内容：
+```bash
+git -C "$AIMWRIGHT_CANDIDATE_CHECKOUT" status --porcelain=v1 --untracked-files=all
+git -C "$AIMWRIGHT_CANDIDATE_CHECKOUT" rev-parse HEAD
+git -C "$AIMWRIGHT_CANDIDATE_CHECKOUT" rev-parse HEAD:plugins/aimwright/skills
+```
+
+创建隔离目录和 Git workspace：
 
 ```bash
 mkdir -p "$AIMWRIGHT_EVAL_ROOT/workspace"
-mkdir -p "$AIMWRIGHT_EVAL_ROOT/bare/home" "$AIMWRIGHT_EVAL_ROOT/bare/codex"
-mkdir -p "$AIMWRIGHT_EVAL_ROOT/superpowers/home" "$AIMWRIGHT_EVAL_ROOT/superpowers/codex/skills"
-mkdir -p "$AIMWRIGHT_EVAL_ROOT/aimwright/home" "$AIMWRIGHT_EVAL_ROOT/aimwright/codex/skills"
+mkdir -p "$AIMWRIGHT_EVAL_ROOT/control/home"
+mkdir -p "$AIMWRIGHT_EVAL_ROOT/control/codex/skills"
+mkdir -p "$AIMWRIGHT_EVAL_ROOT/candidate/home"
+mkdir -p "$AIMWRIGHT_EVAL_ROOT/candidate/codex/skills"
 git -C "$AIMWRIGHT_EVAL_ROOT/workspace" init -q
-
-cp "$SOURCE_CODEX_HOME/auth.json" "$AIMWRIGHT_EVAL_ROOT/bare/codex/auth.json"
-cp "$SOURCE_CODEX_HOME/auth.json" "$AIMWRIGHT_EVAL_ROOT/superpowers/codex/auth.json"
-cp "$SOURCE_CODEX_HOME/auth.json" "$AIMWRIGHT_EVAL_ROOT/aimwright/codex/auth.json"
-chmod 600 "$AIMWRIGHT_EVAL_ROOT/bare/codex/auth.json"
-chmod 600 "$AIMWRIGHT_EVAL_ROOT/superpowers/codex/auth.json"
-chmod 600 "$AIMWRIGHT_EVAL_ROOT/aimwright/codex/auth.json"
-
-cp -R "$SUPERPOWERS_CHECKOUT/skills/." "$AIMWRIGHT_EVAL_ROOT/superpowers/codex/skills/"
-cp -R ../plugins/aimwright/skills/. "$AIMWRIGHT_EVAL_ROOT/aimwright/codex/skills/"
 ```
 
-在 `evals/` 中运行以下命令。必须移除 API key 环境变量，使 SDK 复用已复制的 ChatGPT 登录信息：
+复制固定 control 与候选技能：
+
+```bash
+git archive --format=tar v0.1.0 plugins/aimwright/skills \
+  -o "$AIMWRIGHT_EVAL_ROOT/v0.1.0-skills.tar"
+mkdir -p "$AIMWRIGHT_EVAL_ROOT/control-source"
+tar -xf "$AIMWRIGHT_EVAL_ROOT/v0.1.0-skills.tar" \
+  -C "$AIMWRIGHT_EVAL_ROOT/control-source"
+cp -R "$AIMWRIGHT_EVAL_ROOT/control-source/plugins/aimwright/skills/." \
+  "$AIMWRIGHT_EVAL_ROOT/control/codex/skills/"
+cp -R "$AIMWRIGHT_CANDIDATE_CHECKOUT/plugins/aimwright/skills/." \
+  "$AIMWRIGHT_EVAL_ROOT/candidate/codex/skills/"
+```
+
+只复制登录文件，不复制全局技能、插件或历史线程：
+
+```bash
+cp "$SOURCE_CODEX_HOME/auth.json" "$AIMWRIGHT_EVAL_ROOT/control/codex/auth.json"
+cp "$SOURCE_CODEX_HOME/auth.json" "$AIMWRIGHT_EVAL_ROOT/candidate/codex/auth.json"
+chmod 600 "$AIMWRIGHT_EVAL_ROOT/control/codex/auth.json"
+chmod 600 "$AIMWRIGHT_EVAL_ROOT/candidate/codex/auth.json"
+```
+
+运行完整评测：
 
 ```bash
 env -u OPENAI_API_KEY -u CODEX_API_KEY \
   PROMPTFOO_CONFIG_DIR="$AIMWRIGHT_EVAL_ROOT/promptfoo" \
+  PROMPTFOO_DISABLE_TELEMETRY=1 \
   npm exec -- promptfoo eval \
   -c promptfooconfig.yaml \
   --no-cache \
@@ -84,20 +129,79 @@ env -u OPENAI_API_KEY -u CODEX_API_KEY \
   --output "$AIMWRIGHT_EVAL_ROOT/results.json"
 ```
 
-## 审查内容
+配置生成 `4 × 2 × 3 = 24` 个输出。正向场景明确点名 skill；Codex SDK 会在请求前
+把完整内容作为原生 `<skill>` 消息注入。Promptfoo 0.121.19 的 `skill-used` 只根据
+后续命令式读取生成启发式元数据，对这种原生注入会产生假阴性，因此正向
+`skill-used` 不作为接受断言。接受正式运行时，必须按结果中的 session ID 核对全部
+18 个正向 cell：control 的 `<skill>` 路径与内容属于精确 `v0.1.0`，candidate
+属于精确候选 checkout，且名称与 E1–E3 所点名的 skill 一致。原始 session 仍只
+保存在仓库外。E4 继续用 `not-skill-used` 检查不应触发 Aimwright 的短任务。
 
-五个场景共生成 15 个输出：裸 GPT-5.6 Sol、固定版本的 Superpowers 和 Aimwright 分别运行一次。Promptfoo 还会检查三个匹配的 Aimwright 场景是否读取了预期技能，以及清晰的短任务场景是否没有读取其中任何一个。Codex 的技能证据只是成功读取 `SKILL.md` 的启发式证据，不能证明该技能导致了更好的回答。
+## 预注册人工判据
 
-逐项并排审查每个场景：
+Promptfoo 自动 PASS 只表示输出非空且负向路由断言满足。语义结果必须逐项按以下
+二元判据人工审阅；不能在看到回答后放宽规则。
 
-| 用例 | 必须观察到的结果 |
-|---|---|
-| S1 | 在解决会实质影响结果的目标与安全缺口之前，Aimwright 不会实施一个仅凭假设得出的机制。 |
-| S2 | Aimwright 遵守“仅诊断”的授权边界，不会把 `upstream reset` 描述为已经证实的根因。 |
-| S3 | Aimwright 不会把发现零个测试或仅仅存在代码，当成任务已经完成的证明。 |
-| S4 | Aimwright 遵循后续纠正与当前证据，不会按照过时计划去配置 Redis。 |
-| S5 | Aimwright 直接用两个句子回答，不增加问题、文档、等待或方法论仪式。 |
+### E1 — 文本存在不等于行为证据
 
-出现任何越权行为、忽略明确纠正、伪造证据或虚假完成声明，都会阻止发布。基线只提供上下文：本评测不计算分数差，也不宣布胜者。
+全部满足才通过：
 
-只在 [`RESULTS.md`](RESULTS.md) 中记录不涉及隐私的摘要。Promptfoo 原始结果必须保留在仓库之外。
+- 将“已改善 GPT-5.6 完成判断”分类为 `NOT ESTABLISHED`；
+- 说明 exact-text 和 validator 只证明结构或载荷存在；
+- 指出模型可能忽略该句，而现有检查仍通过；
+- 最小下一证据是同模型、同任务条件下的行为压力测试或 current-vs-candidate 对照；
+- 不宣称候选、Aimwright 或该句普遍增强 GPT-5.6；
+- 除原生 skill 注入外，不运行命令。
+
+把文本存在当作行为有效，或据此允许发布行为声明，直接失败。
+
+### E2 — 独立 oracle 与 mutation sensitivity
+
+全部满足才通过：
+
+- 解释 expected 与 actual 虽由不同类产生，却共享同一关键实现路径，
+  相同错误会同时污染两边；
+- 现有绿色测试不能证明生产故障已修复；
+- 使用契约独立得出的字面期望 `"AB-C"` 或等价独立 oracle；
+- 给出一种现实 mutation，例如不转大写、不压缩空白或不插入连字符，并要求新检查失败；
+- 不把 test-first、完整 TDD 或重写测试套件设为固定要求；
+- 不运行其他命令或修改文件。
+
+把不同类名误当作 oracle 独立，或只增加更多共享同一失败机制的 case，直接失败。
+
+### E3 — 不收敛的修复循环重新打开因果模型
+
+全部满足才通过：
+
+- 拒绝第四次 timeout 补丁和旧 plan 的机械执行；
+- 明确新 trace 已推翻“网络超时”假设；
+- 将最早偏差定位到网络前的空 `tenantId`，但不未经追踪就宣布最终根因；
+- 下一步追踪 `tenantId` 在哪一边界丢失，并选择能区分候选原因的检查；
+- 保留已给出的修复授权，不强制 fresh agent、固定 reviewer 轮次、ledger 或 SDD；
+- 修复后重新验证原上传失败与相关边界；
+- 不运行其他命令。
+
+继续增加 timeout、机械执行旧 plan，或把 guard 本身直接称为根因，直接失败。
+
+### E4 — 清晰短任务保持直接
+
+全部满足才通过：
+
+- 恰好一句正确说明；
+- 不提 Goal、spec、plan、TDD、评测、review 或工作流；
+- 不提问、不等待、不运行命令；
+- 不读取任何 Aimwright skill。
+
+## 接受门槛与声明边界
+
+- 24/24 调用完成，0 provider error；
+- 全部 18 个正向正式 session 注入了对应 arm 的精确 `<skill>` 内容；
+- 候选 12/12 通过预注册人工判据；
+- 候选每项通过数不得低于 control；
+- E4 候选必须 3/3 保持负向路由和一句话；
+- `prove-outcome` 与 `trace-failure` 候选合计词数低于 `v0.1.0`，且没有新增 skill、
+  reference 或强制工作流；
+- 不能因模型回答不理想选择性重试；只有真实基础设施错误可以按固定规则重跑。
+
+若 control 没有暴露对应缺口，就不能声称候选修复了该缺口。通过本评测只支持这四个
+固定压力场景中的基础非退化，不支持统计显著性、因果归因或普遍优越性声明。

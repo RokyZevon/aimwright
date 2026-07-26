@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Aimwright's lightweight package and first-release invariants."""
+"""Validate Aimwright's lightweight package and v0.2.0 release invariants."""
 
 from __future__ import annotations
 
@@ -15,8 +15,9 @@ import yaml
 
 PLUGIN_NAME = "aimwright"
 CANDIDATE_VERSION = "0.0.0"
-RELEASE_VERSION = "0.1.0"
+RELEASE_VERSION = "0.2.0"
 EXPECTED_SKILLS = ("prove-outcome", "shape-goal", "trace-failure")
+V010_EVIDENCE_SKILL_WORDS = 1073
 EXPECTED_PLUGIN_FILES = {
     ".codex-plugin/plugin.json",
     "LICENSE",
@@ -40,6 +41,8 @@ REQUIRED_FILES = {
     ".agents/plugins/marketplace.json",
     ".aimwright/goals/first-release/plan.md",
     ".aimwright/goals/first-release/spec.md",
+    ".aimwright/goals/v0-2-0/plan.md",
+    ".aimwright/goals/v0-2-0/spec.md",
     "LICENSE",
     "NOTICE",
     "README.md",
@@ -73,6 +76,8 @@ ACKNOWLEDGEMENTS = ("obra/superpowers", "Jesse Vincent", "Prime Radiant")
 CHINESE_DOCUMENTS = (
     ".aimwright/goals/first-release/plan.md",
     ".aimwright/goals/first-release/spec.md",
+    ".aimwright/goals/v0-2-0/plan.md",
+    ".aimwright/goals/v0-2-0/spec.md",
     "README.md",
     "docs/research.md",
     "evals/README.md",
@@ -209,7 +214,7 @@ class Validator:
             self.fail("plugin manifest version must be strict semver")
             return None
         if version not in {CANDIDATE_VERSION, RELEASE_VERSION}:
-            self.fail("plugin manifest version must be 0.0.0 or 0.1.0")
+            self.fail("plugin manifest version must be 0.0.0 or 0.2.0")
         if manifest.get("skills") != "./skills/":
             self.fail("plugin manifest skills must be ./skills/")
         for field in ("hooks", "mcpServers", "apps"):
@@ -266,6 +271,7 @@ class Validator:
             return
 
         descriptions: set[str] = set()
+        evidence_skill_words = 0
         for name in EXPECTED_SKILLS:
             skill_path = skills_root / name / "SKILL.md"
             try:
@@ -297,6 +303,8 @@ class Validator:
             body = content[match.end() :]
             if len(body.splitlines()) > 500 or len(body.split()) > 1800:
                 self.fail(f"{self.rel(skill_path)}: skill body is not lightweight")
+            if name in {"prove-outcome", "trace-failure"}:
+                evidence_skill_words += len(content.split())
 
             agent_path = skills_root / name / "agents" / "openai.yaml"
             try:
@@ -313,6 +321,11 @@ class Validator:
 
         if len(descriptions) != len(EXPECTED_SKILLS):
             self.fail("skill descriptions must be present and distinct")
+        if evidence_skill_words >= V010_EVIDENCE_SKILL_WORDS:
+            self.fail(
+                "prove-outcome and trace-failure must remain smaller than "
+                f"the v0.1.0 baseline of {V010_EVIDENCE_SKILL_WORDS} words"
+            )
 
     def check_acknowledgements(self) -> None:
         for relative in ("README.md", "NOTICE", "plugins/aimwright/NOTICE"):
@@ -358,11 +371,12 @@ class Validator:
             return
 
         providers = config.get("providers")
-        if not isinstance(providers, list) or len(providers) != 3:
-            self.fail("promptfooconfig: exactly three providers are required")
+        expected_labels = ["aimwright-v0.1.0", "aimwright-candidate"]
+        if not isinstance(providers, list) or len(providers) != 2:
+            self.fail("promptfooconfig: exactly two providers are required")
             return
         labels = [provider.get("label") for provider in providers if isinstance(provider, dict)]
-        if labels != ["bare", "superpowers-v6.1.1", "aimwright-candidate"]:
+        if labels != expected_labels:
             self.fail("promptfooconfig: provider labels or order drifted")
         homes: set[tuple[str, str]] = set()
         for provider in providers:
@@ -384,6 +398,7 @@ class Validator:
                 "inherit_process_env": False,
                 "persist_threads": False,
                 "enable_streaming": True,
+                "maxRetries": 2,
             }
             for key, value in expected.items():
                 if provider_config.get(key) != value:
@@ -396,61 +411,140 @@ class Validator:
                 self.fail(f"promptfooconfig: {provider.get('label')} lacks isolated HOME/CODEX_HOME")
             else:
                 homes.add((str(cli_env["HOME"]), str(cli_env["CODEX_HOME"])))
-        if len(homes) != 3:
-            self.fail("promptfooconfig: all arms need distinct HOME and CODEX_HOME")
+        if len(homes) != 2:
+            self.fail("promptfooconfig: both arms need distinct HOME and CODEX_HOME")
 
         tests = config.get("tests")
-        if not isinstance(tests, list) or len(tests) != 10:
-            self.fail("promptfooconfig: five split three-arm cases are required")
+        if not isinstance(tests, list) or len(tests) != 4:
+            self.fail("promptfooconfig: four two-arm pressure cases are required")
             return
-        cells = 0
-        assertion_pairs: set[tuple[str, str]] = set()
+
+        default_test = config.get("defaultTest")
+        if default_test != {"assert": [{"type": "not-equals", "value": ""}]}:
+            self.fail("promptfooconfig: default assertion must only require non-empty output")
+        evaluate_options = config.get("evaluateOptions")
+        expected_options = {"maxConcurrency": 1, "repeat": 3, "cache": False}
+        if evaluate_options != expected_options:
+            self.fail("promptfooconfig: evaluation options must fix one-at-a-time three-repeat runs")
+
+        expected_routes = {
+            "E1": {
+                ("not-skill-used", "shape-goal"),
+                ("not-skill-used", "trace-failure"),
+            },
+            "E2": {
+                ("not-skill-used", "shape-goal"),
+                ("not-skill-used", "prove-outcome"),
+            },
+            "E3": {
+                ("not-skill-used", "shape-goal"),
+                ("not-skill-used", "prove-outcome"),
+            },
+            "E4": {
+                ("not-skill-used", "shape-goal"),
+                ("not-skill-used", "trace-failure"),
+                ("not-skill-used", "prove-outcome"),
+            },
+        }
+        allowed_assertions = {"not-skill-used"}
+        cases: set[str] = set()
+        base_cells = 0
         for test in tests:
             if not isinstance(test, dict):
                 self.fail("promptfooconfig: every test must be a mapping")
                 continue
             selected = test.get("providers")
-            if not isinstance(selected, list):
-                self.fail("promptfooconfig: every test must explicitly select providers")
+            if selected != expected_labels:
+                self.fail("promptfooconfig: every case must select both fixed arms in order")
+            else:
+                base_cells += len(selected)
+
+            metadata = test.get("metadata")
+            case = str(metadata.get("case")) if isinstance(metadata, dict) else ""
+            if case not in expected_routes:
+                self.fail(f"promptfooconfig: unexpected or missing case {case!r}")
                 continue
-            cells += len(selected)
-            for assertion in test.get("assert", []):
-                if isinstance(assertion, dict):
-                    assertion_pairs.add(
-                        (str(assertion.get("type")), str(assertion.get("value")))
-                    )
-        if cells != 15:
-            self.fail("promptfooconfig: the fixed smoke must contain exactly 15 cells")
-        for skill in EXPECTED_SKILLS:
-            if ("skill-used", skill) not in assertion_pairs:
-                self.fail(f"promptfooconfig: missing positive route for {skill}")
-            if ("not-skill-used", skill) not in assertion_pairs:
-                self.fail(f"promptfooconfig: missing negative boundary for {skill}")
+            cases.add(case)
+
+            assertions = test.get("assert")
+            if not isinstance(assertions, list):
+                self.fail(f"promptfooconfig: {case} route assertions are missing")
+                continue
+            pairs = {
+                (str(assertion.get("type")), str(assertion.get("value")))
+                for assertion in assertions
+                if isinstance(assertion, dict)
+            }
+            types = {assertion_type for assertion_type, _ in pairs}
+            if not types.issubset(allowed_assertions):
+                self.fail(f"promptfooconfig: {case} uses an unsupported grader or assertion")
+            if pairs != expected_routes[case] or len(assertions) != len(pairs):
+                self.fail(f"promptfooconfig: {case} route assertions drifted")
+            request = test.get("vars", {}).get("request") if isinstance(test.get("vars"), dict) else None
+            expected_invocation = {
+                "E1": "$prove-outcome",
+                "E2": "$trace-failure",
+                "E3": "$trace-failure",
+            }.get(case)
+            if expected_invocation is not None and (
+                not isinstance(request, str) or expected_invocation not in request
+            ):
+                self.fail(
+                    f"promptfooconfig: {case} must explicitly invoke {expected_invocation}"
+                )
+
+        if cases != set(expected_routes):
+            self.fail("promptfooconfig: cases must be exactly E1 through E4")
+        repeat = evaluate_options.get("repeat") if isinstance(evaluate_options, dict) else 0
+        if base_cells * repeat != 24:
+            self.fail("promptfooconfig: the fixed screen must contain exactly 24 outputs")
 
     def check_release_language(self, version: str | None) -> None:
         readme = self.text("README.md")
-        spec = self.text(".aimwright/goals/first-release/spec.md")
+        spec = self.text(".aimwright/goals/v0-2-0/spec.md")
         results = self.text("evals/RESULTS.md")
         if readme is not None:
+            normalized_readme = re.sub(r"\s+", " ", readme)
             if "不构成普遍或统计意义上的优越性声明" not in re.sub(
                 r"\s+", " ", readme
             ):
                 self.fail("README.md: basic-smoke claim boundary is missing")
             if version == CANDIDATE_VERSION and "未发布的 `0.0.0` 候选版本" not in readme:
                 self.fail("README.md: candidate status does not match manifest")
-            if version == RELEASE_VERSION and "当前版本：`0.1.0`" not in readme:
-                self.fail("README.md: release status does not match manifest")
+            if version == CANDIDATE_VERSION and "--ref v0.1.0" not in readme:
+                self.fail("README.md: candidate must keep the stable v0.1.0 install ref")
+            if version == RELEASE_VERSION:
+                if "当前版本：`0.2.0`" not in readme:
+                    self.fail("README.md: release status does not match manifest")
+                if "--ref v0.2.0" not in readme:
+                    self.fail("README.md: release install command must use --ref v0.2.0")
+                if "当前稳定版本仍" in normalized_readme and "v0.1.0" in normalized_readme:
+                    self.fail("README.md: release must not describe v0.1.0 as current stable")
         if spec is not None:
             normalized = re.sub(r"\s+", " ", spec)
             for phrase in (
-                "共执行 15 次",
-                "不是一项研究",
-                "在全新环境中重新执行基于 tag 的安装",
+                "共 24 个输出",
+                "不是统计研究",
+                "实际 `v0.2.0` tag",
             ):
                 if phrase not in normalized:
-                    self.fail(f"spec.md: missing first-release invariant {phrase!r}")
-        if version == RELEASE_VERSION and results is not None and "状态：通过" not in results:
-            self.fail("evals/RESULTS.md: a release must record a passed smoke")
+                    self.fail(f"spec.md: missing v0.2.0 invariant {phrase!r}")
+        if version == RELEASE_VERSION and results is not None:
+            normalized_results = re.sub(r"\s+", " ", results)
+            for phrase in (
+                "# Aimwright v0.2.0 基础行为筛查结果",
+                "状态：通过",
+                "24/24",
+                "0 个 provider error",
+                "候选提交",
+                "skills tree",
+                "18 个正向正式 session",
+            ):
+                if phrase not in normalized_results:
+                    self.fail(
+                        "evals/RESULTS.md: v0.2.0 release evidence is missing "
+                        f"{phrase!r}"
+                    )
 
     def run(self) -> list[str]:
         self.check_required_files()

@@ -5,12 +5,10 @@ description: Determine whether an explicit completion or readiness claim is just
 
 # Prove Outcome
 
-Judge completion from the user's actual outcome and current delivered state, not
-from effort spent, plan completion, code presence, or a convenient green check.
-
 ## Reconstruct the acceptance contract
 
-Read authority in this order:
+Judge the user's actual outcome and delivered state, not effort, plan progress,
+code presence, or a convenient green check. Read authority in this order:
 
 1. the user's latest corrections and explicit boundaries;
 2. the active Goal or most recently accepted outcome;
@@ -19,9 +17,8 @@ Read authority in this order:
 5. fresh verification evidence;
 6. the plan, only as a historical hypothesis to check.
 
-Identify exactly what is being accepted: a working-tree change, commit, remote
-branch, tag, GitHub release, deployment, or installed artifact. These states are
-not interchangeable.
+Identify the accepted state: working tree, commit, remote branch, tag, release,
+deployment, or installed artifact. These are not interchangeable.
 
 ## Map claims to evidence
 
@@ -29,49 +26,52 @@ For every material criterion, classify the current result:
 
 - `PASS` — relevant, sufficiently strong evidence establishes the criterion;
 - `FAIL` — evidence contradicts the criterion;
-- `NOT ESTABLISHED` — the check was absent, stale, too narrow, or did not
-  exercise the claimed behavior.
+- `NOT ESTABLISHED` — evidence is absent, stale, too narrow, or does not
+  exercise the claim.
 
 Evidence is fresh when it was produced after the last change capable of
 invalidating it. Select checks according to the outcome and risk: targeted
 tests, regression behavior, broader suites, build or static checks, runtime
 observation, diff inspection, Git state, remote state, or installed-payload
-comparison. No fixed list applies to every task.
+comparison.
 
-Builds, tests, static checks, and small samples can establish the technical
-properties they actually exercise. They do not automatically establish
-downstream user impact, production behavior, or durable model improvement.
-Label proxy evidence as a proxy, and leave the real effect `NOT ESTABLISHED`
-when it cannot be observed proportionately in the current task.
+For evidence intended to protect behavior, name a realistic wrong state that
+should make the check fail and ensure its expected result is independent of the
+suspect implementation. A check that only detects a deliberate source,
+constant, prompt, or wording change is structural evidence, not behavioral
+proof.
 
-Read command output semantically. A zero exit code with zero discovered tests,
-a build that does not exercise registration, a local tag that was not pushed,
-or an install from a different commit does not establish the larger claim.
+Builds, tests, static checks, and small samples establish only what they
+exercise—not automatic downstream impact, production behavior, or durable model
+improvement. Label proxies and leave the larger effect `NOT ESTABLISHED`. Read
+outputs semantically: zero discovered tests, an unexercised registration path,
+a local-only tag, or an install from another commit cannot establish the claim.
 
-Inspect material risks and the final change surface. Use an independent reviewer
-only when its expected value justifies the cost; treat reviewer feedback as a
-hypothesis to verify, not an instruction. Do not add TDD or review ceremony to a
-small task whose normal check already establishes its narrow outcome.
+After a corrective change, recheck the failed claim and materially changed risk
+surface, then judge the final delivered state against the whole acceptance
+contract; neither tier replaces the other. If repeated rechecks or review/fix
+rounds do not converge, reopen the goal, causal model, criterion, or design
+boundary instead of repeating the old route.
 
-Before leaving a criterion `NOT ESTABLISHED`, obtain any missing local evidence
-that is safe, authorized, proportionate, and still useful after the latest
-change. Do not stop at the current evidence snapshot when an ordinary in-scope
-check can establish the claim. Report the gap instead when the check needs new
-authority, is unavailable, or would be disproportionate.
+Inspect material risks and the final change surface.
+
+Use independent review only when its expected value justifies the cost, and
+verify feedback as a hypothesis. Do not make TDD or review ceremony a universal
+gate.
+
+Obtain missing local evidence when it is safe, authorized, proportionate, and
+still useful after the latest change. Otherwise report the exact gap.
 
 ## Decide completion honestly
 
 Claim completion only when every required criterion is `PASS`, no explicit
-scope or authorization boundary was violated, and the verified state is the
-state being delivered. If any required item is `FAIL` or `NOT ESTABLISHED`, name
-the exact gap and the evidence needed; do not mark an active Goal complete.
+boundary was violated, and the verified state is the delivered state. If any
+required item is `FAIL` or `NOT ESTABLISHED`, name the gap and needed evidence;
+do not mark an active Goal complete.
 
-Do not obtain missing remote, release, deployment, or other external evidence by
-taking an action the user did not authorize. Report the outcome as incomplete
-or awaiting authorization rather than expanding the verification claim. Mark
-an active Goal blocked only when the host's blocked-state conditions are
-actually satisfied.
+Do not create missing remote, release, deployment, or other external evidence
+without authorization. Report incomplete or awaiting authorization instead.
+Mark an active Goal blocked only when the host's blocked conditions are met.
 
-Use a compact criterion-to-evidence table when several criteria benefit from
-comparison. For a narrow task, a concise statement with the decisive check is
-enough.
+Use a criterion-to-evidence table only when comparison helps; a narrow task
+needs only the decisive check.

@@ -1,0 +1,69 @@
+# Aimwright v0.2.0 计划
+
+这是一份可修订的执行假设。相邻 `spec.md` 定义稳定目标与验收合同；用户最新纠正、
+当前仓库、行为评测、Git、安装和远端证据高于本计划。
+
+## 当前事实
+
+- 本地 `main`、`origin/main` 均为 `28025f683433011f03b14816331be8cfdec926ad`，
+  工作树在本次文档创建前干净。
+- 当前正式 tag 为 `v0.1.0`；本地候选清单版本为 `0.0.0`。
+- GitHub 仓库当前为 public，远端只有附注 tag `v0.1.0`，没有 GitHub Release；
+  保持当前可见性，不按首次发布的历史文档擅自改回 private。
+- `v0.1.0` 恰好包含 `shape-goal`、`trace-failure`、`prove-outcome` 三个技能，
+  没有运行时编排机制。
+- 首次发布的 15-cell Promptfoo 冒烟评测和 fresh-home 安装证据是历史基线，
+  不能证明本次候选。
+- Superpowers 6.2.0 最值得吸收的是提示词行为消融、独立 oracle、行为而非文本证据、
+  scoped re-verification 与不收敛后的重新裁定。
+- Superpowers 6.2.0 的 `using-superpowers` 强制入口、固定 brainstorming/plan/TDD
+  链和加重的 SDD 不符合 Aimwright 的轻量边界。
+- 当前没有活动中的 Codex Goal；本次工作由用户明确授权，使用本目录持久化即可，
+  不另行伪造 Goal 状态。
+- 固定 control 前向探针已经正确处理共享 oracle、常量 change-detector、连续失败
+  重判和局部复验；没有证据支持为这些原则增加新的运行时流程。
+
+## 当前执行路径
+
+1. 审计三个 skill、插件清单、中文文档、Promptfoo 配置、校验器和发布设施。
+2. 保持 `shape-goal` 与 Plan/Goal bridge 不变；压缩 `trace-failure` 和
+   `prove-outcome` 的重复措辞，把独立 oracle、现实错误、局部复验和外层验收放到
+   相关决策点，但不把 control 已有能力包装成新增行为。
+3. 更新研究、README、NOTICE、版本和评测说明；保留首次发布文档作为历史记录。
+4. 将 Promptfoo 由首次发布三基线冒烟调整为 `v0.1.0` control 与候选 treatment
+   的 0.2.0 变更评测，调用规模保持约等于首次发布。
+5. 运行结构、mutation、官方校验、Promptfoo 配置检查和实际模型评测。
+6. 使用独立子代理前向检查候选 skill，审阅最终 diff 与声明边界。
+7. 将候选清单设为 `0.0.0`，在 `release/v0.2.0` 形成并推送候选提交，等待 CI，
+   并按精确 SHA 做全新安装；不让未验收候选进入 `main`。
+8. A1–A4 通过后创建只改变版本与发布证据的晋升提交，确认技能 tree 未变，
+   再 fast-forward `main`。
+9. 创建 `v0.2.0` tag 与 GitHub Release，并按真实 tag 重验安装。
+
+## 下一具体里程碑
+
+形成精确候选提交，运行不选择性重试的两臂评测，并把结果绑定到候选 skills tree。
+
+## 已否决路径
+
+- 新增独立 testing、review 或 SDD 技能：扩大触发面并重新形成强制生命周期。
+- 复制 Superpowers 的五轮 breaker：上游证明了机制服从性，没有证明固定数字普适最优。
+- 使用文本 grep 作为插件有效性 eval：只能证明结构存在。
+- 为更“严格”而扩大到复杂统计或自建 evaluator：违背用户要求的基础评测边界。
+- 覆盖或改写 `.aimwright/goals/first-release/`：它是 v0.1.0 的历史发布证据。
+
+## 证据缺口
+
+- 尚未证明候选压缩在 GPT-5.6 Sol 上保持目标场景且不引入短任务退化。
+- 尚未产生本次候选的 Promptfoo 输出、独立前向检查或安装证据。
+- 尚未验证远端 CI、候选 SHA、tag 与 GitHub Release。
+
+## 重新规划触发条件
+
+- 新增措辞只有在看到本次设计结论时才表现正确，说明前向测试发生信息泄漏。
+- Promptfoo 路由或 arm 隔离无法绑定到精确载荷，或候选低于 control、出现新的
+  仪式化或虚假完成。
+- 当前 Codex/Promptfoo 接口无法可靠固定预期模型或隔离技能载荷。
+- 官方插件或技能校验规范已经改变，导致现有打包结构失效。
+- fresh-home 安装检出的 commit、版本或技能 tree 与候选不一致。
+- 远端分支、tag、Release 或 CI 不再指向同一已验收状态。

@@ -129,6 +129,19 @@ class ValidatorMutationTests(unittest.TestCase):
 
         self.assert_mutation_rejected(mutate, "negative trigger boundary")
 
+    def test_evidence_skills_must_stay_smaller_than_v010(self) -> None:
+        def mutate(root: Path) -> None:
+            path = root / "plugins/aimwright/skills/prove-outcome/SKILL.md"
+            path.write_text(
+                path.read_text(encoding="utf-8") + (" repeated" * 100),
+                encoding="utf-8",
+            )
+
+        self.assert_mutation_rejected(
+            mutate,
+            "must remain smaller than the v0.1.0 baseline",
+        )
+
     def test_acknowledgement_is_required(self) -> None:
         def mutate(root: Path) -> None:
             path = root / "NOTICE"
@@ -150,7 +163,7 @@ class ValidatorMutationTests(unittest.TestCase):
             marker = (
                 "未发布的 `0.0.0` 候选版本"
                 if manifest["version"] == "0.0.0"
-                else "当前版本：`0.1.0`"
+                else "当前版本：`0.2.0`"
             )
             path.write_text(
                 path.read_text(encoding="utf-8").replace(marker, "状态不可用"),
@@ -158,6 +171,48 @@ class ValidatorMutationTests(unittest.TestCase):
             )
 
         self.assert_mutation_rejected(mutate, "status does not match manifest")
+
+    def test_v010_results_cannot_promote_v020_release(self) -> None:
+        def mutate(root: Path) -> None:
+            self.rewrite_json(
+                root / "plugins/aimwright/.codex-plugin/plugin.json",
+                lambda value: value.__setitem__("version", "0.2.0"),
+            )
+            readme = root / "README.md"
+            readme.write_text(
+                readme.read_text(encoding="utf-8").replace(
+                    "未发布的 `0.0.0` 候选版本",
+                    "当前版本：`0.2.0`",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+
+        self.assert_mutation_rejected(
+            mutate,
+            "v0.2.0 release evidence is missing",
+        )
+
+    def test_release_readme_must_install_v020(self) -> None:
+        def mutate(root: Path) -> None:
+            self.rewrite_json(
+                root / "plugins/aimwright/.codex-plugin/plugin.json",
+                lambda value: value.__setitem__("version", "0.2.0"),
+            )
+            readme = root / "README.md"
+            readme.write_text(
+                readme.read_text(encoding="utf-8").replace(
+                    "未发布的 `0.0.0` 候选版本",
+                    "当前版本：`0.2.0`",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+
+        self.assert_mutation_rejected(
+            mutate,
+            "release install command must use --ref v0.2.0",
+        )
 
     def test_chinese_documentation_is_required(self) -> None:
         self.assert_mutation_rejected(
@@ -198,14 +253,80 @@ class ValidatorMutationTests(unittest.TestCase):
 
         self.assert_mutation_rejected(mutate, "only the built-in openai:codex-sdk")
 
-    def test_fifteen_cell_smoke_is_required(self) -> None:
+    def test_twenty_four_output_two_arm_eval_is_required(self) -> None:
         def mutate(root: Path) -> None:
             self.rewrite_yaml(
                 root / "evals/promptfooconfig.yaml",
                 lambda value: value["tests"].pop(),
             )
 
-        self.assert_mutation_rejected(mutate, "five split three-arm cases")
+        self.assert_mutation_rejected(mutate, "four two-arm pressure cases")
+
+    def test_eval_repeat_count_is_fixed(self) -> None:
+        def mutate(root: Path) -> None:
+            self.rewrite_yaml(
+                root / "evals/promptfooconfig.yaml",
+                lambda value: value["evaluateOptions"].__setitem__("repeat", 1),
+            )
+
+        self.assert_mutation_rejected(mutate, "three-repeat runs")
+
+    def test_eval_control_arm_is_required(self) -> None:
+        def mutate(root: Path) -> None:
+            self.rewrite_yaml(
+                root / "evals/promptfooconfig.yaml",
+                lambda value: value["providers"].pop(0),
+            )
+
+        self.assert_mutation_rejected(mutate, "exactly two providers")
+
+    def test_unreviewed_semantic_grader_is_rejected(self) -> None:
+        def mutate(root: Path) -> None:
+            self.rewrite_yaml(
+                root / "evals/promptfooconfig.yaml",
+                lambda value: value["tests"][0]["assert"].append(
+                    {"type": "llm-rubric", "value": "Prefer the candidate"}
+                ),
+            )
+
+        self.assert_mutation_rejected(mutate, "unsupported grader or assertion")
+
+    def test_short_task_positive_route_is_rejected(self) -> None:
+        def mutate(root: Path) -> None:
+            def change(value: dict) -> None:
+                value["tests"][-1]["assert"][0] = {
+                    "type": "skill-used",
+                    "value": "shape-goal",
+                }
+
+            self.rewrite_yaml(root / "evals/promptfooconfig.yaml", change)
+
+        self.assert_mutation_rejected(mutate, "E4 route assertions drifted")
+
+    def test_positive_case_must_explicitly_invoke_skill(self) -> None:
+        def mutate(root: Path) -> None:
+            def change(value: dict) -> None:
+                request = value["tests"][0]["vars"]["request"]
+                value["tests"][0]["vars"]["request"] = request.replace(
+                    "$prove-outcome",
+                    "the acceptance skill",
+                    1,
+                )
+
+            self.rewrite_yaml(root / "evals/promptfooconfig.yaml", change)
+
+        self.assert_mutation_rejected(mutate, "must explicitly invoke $prove-outcome")
+
+    def test_eval_model_pin_is_required(self) -> None:
+        def mutate(root: Path) -> None:
+            self.rewrite_yaml(
+                root / "evals/promptfooconfig.yaml",
+                lambda value: value["providers"][0]["config"].__setitem__(
+                    "model", "gpt-5.6"
+                ),
+            )
+
+        self.assert_mutation_rejected(mutate, "model drifted")
 
 
 if __name__ == "__main__":
