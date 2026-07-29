@@ -265,7 +265,7 @@ class ValidatorMutationTests(unittest.TestCase):
                     "> `v0.2.1` patch is validated. The latest published release is `v0.2.0`.",
                     "> Current release: `v0.2.1`.",
                     1,
-                ),
+                ).replace("--ref v0.2.1", "--ref v0.2.0"),
                 encoding="utf-8",
             )
             readme_zh = root / "README.zh.md"
@@ -275,7 +275,7 @@ class ValidatorMutationTests(unittest.TestCase):
                     "> 稳定版本仍为 `v0.2.0`。",
                     "> 当前版本：`v0.2.1`。",
                     1,
-                ),
+                ).replace("--ref v0.2.1", "--ref v0.2.0"),
                 encoding="utf-8",
             )
 

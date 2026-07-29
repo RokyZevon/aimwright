@@ -10,8 +10,7 @@ actually satisfies the intended outcome.
 It is not a software-development lifecycle. Codex still decides how to
 implement, replan, test, delegate, and use tools for the task at hand.
 
-> Development status: the manifest remains at `0.0.0` while an unreleased
-> `v0.2.1` patch is validated. The latest published release is `v0.2.0`.
+> Current release: `v0.2.1`.
 
 ## Skills
 
@@ -76,10 +75,10 @@ the plan does not complete the Goal.
 
 ## Install from GitHub
 
-The latest published release is `v0.2.0`:
+The latest published release is `v0.2.1`:
 
 ```bash
-codex plugin marketplace add RokyZevon/aimwright --ref v0.2.0
+codex plugin marketplace add RokyZevon/aimwright --ref v0.2.1
 codex plugin add aimwright@aimwright
 ```
 

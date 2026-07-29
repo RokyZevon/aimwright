@@ -8,8 +8,7 @@ Aimwright 是一个面向 GPT-5.6 的轻量级 Codex 工作流插件。它在三
 它不是一套软件开发生命周期。如何实施、重新规划、测试、委派和使用工具，仍由
 Codex 根据当前任务自主判断。
 
-> 开发状态：插件清单暂时保持 `0.0.0`，未发布的 `v0.2.1` 补丁正在验收；当前最新
-> 稳定版本仍为 `v0.2.0`。
+> 当前版本：`v0.2.1`。
 
 ## 技能
 
@@ -66,10 +65,10 @@ Aimwright 会复用仍然匹配的活跃 Goal。改变 Goal 状态前，如果�
 
 ## 从 GitHub 安装
 
-当前最新稳定版本为 `v0.2.0`：
+当前最新稳定版本为 `v0.2.1`：
 
 ```bash
-codex plugin marketplace add RokyZevon/aimwright --ref v0.2.0
+codex plugin marketplace add RokyZevon/aimwright --ref v0.2.1
 codex plugin add aimwright@aimwright
 ```
 
