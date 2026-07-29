@@ -1,6 +1,6 @@
 {
   "name": "aimwright",
-  "version": "0.2.0",
+  "version": "0.0.0",
   "description": "Outcome-oriented development workflows for GPT-5.6 that clarify goals, keep plans adaptive, and require task-specific evidence before completion.",
   "author": {
     "name": "RokyZevon",
@@ -14,12 +14,12 @@
   "interface": {
     "displayName": "Aimwright",
     "shortDescription": "Shape goals, adapt plans, and prove outcomes.",
-    "longDescription": "Lean, outcome-oriented workflows for goal discovery, evidence-led debugging, adaptive planning, and rigorous acceptance without a mandatory methodology pipeline.",
+    "longDescription": "Lean, outcome-oriented workflows for goal shaping, native Goal handoff when warranted, evidence-led debugging, adaptive planning, and rigorous acceptance without a mandatory methodology pipeline.",
     "developerName": "RokyZevon",
     "category": "Developer Tools",
     "capabilities": ["Interactive", "Read", "Write"],
     "defaultPrompt": [
-      "Turn this rough idea into a clear goal and an adaptive plan.",
+      "Shape this request and decide whether a native Codex Goal should protect completion.",
       "Diagnose this failure from evidence before proposing a fix.",
       "Verify whether this work actually satisfies the intended outcome."
     ]

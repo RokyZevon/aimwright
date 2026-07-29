@@ -7,8 +7,15 @@ third collaboration mode.
 
 ## Recommend the next state
 
-At the end of Plan work, give the relevant recommendation below. Do not present
-all four as a menu.
+Do not require Plan before Goal-backed work. In Default, assess Goal protection
+even when the outcome needs no shaping. When it applies and the outcome,
+authorization, and required verification are sufficiently defined, form or
+audit the Goal directly. When it does not apply, keep the outcome contract in
+the conversation.
+
+In Plan, resolve choices that could materially change the outcome,
+architecture, risk, or authorization before any Goal handoff. Give the relevant
+recommendation below rather than presenting all four as a lifecycle menu.
 
 ### Continue planning
 
@@ -46,11 +53,11 @@ state that the plan remains provisional. Recommend switching to Default; do not
 claim that the switch has already happened. Once in Default, do not repeat the
 interview or resolved approvals.
 
-### Set a goal, then enter Default
+### Set a Goal when none is active
 
-Use for long or multi-stage work with measurable completion criteria when no
-active goal exists and the user wants sustained autonomous completion. Provide
-a concise goal-ready text, no more than 4,000 characters:
+Use when Goal protection applies, no matching Goal is active, and the user
+wants sustained autonomous completion. Provide a concise goal-ready text, no
+more than 4,000 characters:
 
 ```text
 Outcome:
@@ -58,9 +65,8 @@ Constraints:
 Verification:
 ```
 
-Create the goal only when the user explicitly requested it and the current
-environment exposes that capability. Otherwise provide the exact `/goal` text
-and recommend entering Default afterward.
+Apply the parent `SKILL.md` handoff rule, then recommend entering Default when
+implementation is authorized.
 
 ## Adapt during execution
 
@@ -81,22 +87,13 @@ Do not create plan files by default. Use them for genuinely long-lived,
 cross-task, compaction-prone, high-risk, audit-sensitive, or explicitly
 documented work.
 
-Respect an existing repository convention. Otherwise place them under the
-relevant repository root—not whichever directory happens to be current—and
-isolate them by goal:
-
-```text
-<relevant-repo-root>/.aimwright/goals/<goal-slug>/
-├── spec.md
-└── plan.md
-```
-
-`spec.md` holds the stable goal contract, accepted user corrections, scope,
-authorization, and acceptance evidence requirements. Put a correction in the
-spec only when it changes that contract. `plan.md` holds current facts,
-assumptions, route, rejected approaches, failed experiments, next milestone,
-evidence gaps, and replan triggers. Revise the plan freely when evidence
-changes. Do not infer goal completion from plan checkboxes.
+In the Aimwright-owned directory named by the parent skill, `spec.md` holds the
+stable goal contract, accepted user corrections, scope, authorization, and
+acceptance evidence requirements. Put a correction in the spec only when it
+changes that contract. `plan.md` holds current facts, assumptions, route,
+rejected approaches, failed experiments, next milestone, evidence gaps, and
+replan triggers. Revise the plan freely when evidence changes. Do not infer
+goal completion from plan checkboxes.
 
 A planning-only request does not itself authorize writing these files. Create
 them only when the request or repository convention already authorizes

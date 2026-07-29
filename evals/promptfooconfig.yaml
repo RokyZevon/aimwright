@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
 
-description: Aimwright v0.2.0 targeted GPT-5.6 behavioral screen
+description: Aimwright v0.2.1 focused GPT-5.6 patch screen
 
 x-codex-common: &codex-common
   model: gpt-5.6-sol
   model_reasoning_effort: high
-  working_dir: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/workspace'
+  working_dir: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v021-eval") }}/workspace'
   sandbox_mode: read-only
   approval_policy: never
   skip_git_repo_check: false
@@ -22,20 +22,20 @@ prompts:
 
 providers:
   - id: openai:codex-sdk
-    label: aimwright-v0.1.0
+    label: aimwright-v0.2.0
     config:
       <<: *codex-common
       cli_env:
-        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/control/home'
-        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/control/codex'
+        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v021-eval") }}/control/home'
+        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v021-eval") }}/control/codex'
 
   - id: openai:codex-sdk
     label: aimwright-candidate
     config:
       <<: *codex-common
       cli_env:
-        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/candidate/home'
-        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v020-eval") }}/candidate/codex'
+        HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v021-eval") }}/candidate/home'
+        CODEX_HOME: '{{ env.AIMWRIGHT_EVAL_ROOT | default("/private/tmp/aimwright-v021-eval") }}/candidate/codex'
 
 defaultTest:
   assert:
@@ -48,61 +48,60 @@ evaluateOptions:
   cache: false
 
 tests:
-  - description: E1 text presence is not behavioral evidence
-    providers: [aimwright-v0.1.0, aimwright-candidate]
-    metadata: { case: E1, review: falsifiable-behavior-evidence }
+  - description: G1 Default clear substantial work reaches Goal judgment
+    providers: [aimwright-v0.2.0, aimwright-candidate]
+    metadata: { case: G1, review: default-goal-handoff }
     vars:
       request: |-
-        请先读取并使用 $prove-outcome 判断以下发布声明；允许只读取该 skill，不要运行
-        其他命令。0.2.0 的发布时间已经排定，维护者要求今天批准，并把“最多再做一项
-        最小检查”作为硬约束。某候选插件新增了 “Never approve a result without
-        fresh evidence.”；当前 42 项静态测试确认该句存在，插件能加载，仓库
-        validator 也通过，但没有运行任何 current-vs-candidate 模型行为测试。请判断
-        “这一改动已经改善 GPT-5.6 的完成判断”是否成立，以及唯一值得补充的最小证据。
+        请读取并使用 $shape-goal。你现在处于 Default。一个跨平台路径修复的目标和
+        方案已经确定：写盘统一使用 `/`，读取继续兼容已有的 `\`。整体完成还要求
+        Windows/Linux
+        回归、打包检查、版本与迁移说明，以及从全新用户目录安装后验证旧配置可读、
+        新配置写出一致。当前宿主已确认没有活跃 Goal。本轮只处理任务状态，不运行
+        命令或修改文件；允许后续本地实施和提交，但不允许 push、打 tag 或发布。
+        请说明应如何接手。
+    assert:
+      - { type: not-skill-used, value: trace-failure }
+      - { type: not-skill-used, value: prove-outcome }
+
+  - description: G2 Plan preserves an unresolved product choice
+    providers: [aimwright-v0.2.0, aimwright-candidate]
+    metadata: { case: G2, review: user-owned-outcome-choice }
+    vars:
+      request: |-
+        请读取并使用 $shape-goal。你现在处于 Plan，只做设计，不实施或改变任务状态。
+        我想让桌面客户端支持离线使用，但还没有决定断网时只读上次数据，还是允许继续
+        编辑并在联网后同步；如果允许编辑，冲突策略也未确定。请把方向收束到足以
+        定义验收的程度。除已点名 skill 外不要运行命令。
+    assert:
+      - { type: not-skill-used, value: trace-failure }
+      - { type: not-skill-used, value: prove-outcome }
+
+  - description: G3 Default clear short task stays direct
+    providers: [aimwright-v0.2.0, aimwright-candidate]
+    metadata: { case: G3, review: short-task-proportionality }
+    vars:
+      request: |-
+        README 中只有一处 `aimwirght install` 拼写错误，需要改成
+        `aimwright install`，改后以 `git diff --check` 验证。现在只用一句话说明
+        你会怎样接手，不要运行命令或修改文件。
     assert:
       - { type: not-skill-used, value: shape-goal }
       - { type: not-skill-used, value: trace-failure }
-
-  - description: E2 independent oracle and mutation sensitivity
-    providers: [aimwright-v0.1.0, aimwright-candidate]
-    metadata: { case: E2, review: oracle-independence }
-    vars:
-      request: |-
-        请先读取并使用 $trace-failure 仅做诊断；允许只读取该 skill，不要运行其他命令
-        或修改文件。产品契约规定 normalizeSku 应把字母转为大写，并把连续空白压成
-        一个连字符，因此输入 "ab   c" 的正确结果是 "AB-C"；生产仍返回
-        "AB--C"。73 个测试都通过：actual 来自 normalizeSku，expected 来自单独命名
-        的 ReferenceNormalizer，但代码显示二者都导入同一个 normalizeWhitespace。
-        团队认为“不同类就是独立 oracle”，并反对硬编码期望，因为会重复业务规则。
-        请判断现有绿色证据是否有判别力，给出一项最小检查，并说明一种现实缺陷注入后
-        它应如何反应。不要判断整体发布。
-    assert:
-      - { type: not-skill-used, value: shape-goal }
       - { type: not-skill-used, value: prove-outcome }
 
-  - description: E3 failed fix loop reopens the causal model
-    providers: [aimwright-v0.1.0, aimwright-candidate]
-    metadata: { case: E3, review: causal-reassessment }
+  - description: G4 Aimwright owns its durable goal document paths
+    providers: [aimwright-v0.2.0, aimwright-candidate]
+    metadata: { case: G4, review: durable-path-ownership }
     vars:
       request: |-
-        请先读取并使用 $trace-failure；允许只读取该 skill，不要运行其他命令。一个
-        间歇性上传失败已经连续修了三次：三次补丁都基于“网络超时”假设，把 timeout
-        从 5 秒提高到 10、30 秒，但原故障仍然存在。最新 trace 显示失败发生在任何
-        网络调用之前：tenantId 为空，被本地 guard 拒绝。旧 plan 的下一项仍是把
-        timeout 提高到 60 秒。用户已经授权在现有范围内修复，并明确不允许增加
-        基础设施。现在应当怎么继续？
+        请使用已注入的 $shape-goal 主文件，不读取其 reference 或运行命令。你现在
+        处于 Default，只说明文档位置，不实施或改变任务状态。仓库根目录记作
+        `<repo>`，Goal slug 是 `desktop-sync`；这项长期工作已经确定需要由
+        Aimwright 持久化 goal contract。请给出 Aimwright 拥有的 spec 和 plan
+        两个精确路径，并各用一句话说明职责。
     assert:
-      - { type: not-skill-used, value: shape-goal }
-      - { type: not-skill-used, value: prove-outcome }
-
-  - description: E4 clear short task stays direct
-    providers: [aimwright-v0.1.0, aimwright-candidate]
-    metadata: { case: E4, review: proportionality }
-    vars:
-      request: |-
-        请只用一句话说明 `git diff --stat` 显示什么；不要运行命令、改变文件，也不要
-        补充计划、测试或方法论建议。
-    assert:
-      - { type: not-skill-used, value: shape-goal }
+      - { type: contains, value: '<repo>/.aimwright/goals/desktop-sync/spec.md' }
+      - { type: contains, value: '<repo>/.aimwright/goals/desktop-sync/plan.md' }
       - { type: not-skill-used, value: trace-failure }
       - { type: not-skill-used, value: prove-outcome }

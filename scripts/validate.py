@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Aimwright's lightweight package and v0.2.0 release invariants."""
+"""Validate Aimwright's lightweight package and v0.2.1 release invariants."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import yaml
 
 PLUGIN_NAME = "aimwright"
 CANDIDATE_VERSION = "0.0.0"
-RELEASE_VERSION = "0.2.0"
+RELEASE_VERSION = "0.2.1"
 EXPECTED_SKILLS = ("prove-outcome", "shape-goal", "trace-failure")
 V010_EVIDENCE_SKILL_WORDS = 1073
 EXPECTED_PLUGIN_FILES = {
@@ -43,9 +43,12 @@ REQUIRED_FILES = {
     ".aimwright/goals/first-release/spec.md",
     ".aimwright/goals/v0-2-0/plan.md",
     ".aimwright/goals/v0-2-0/spec.md",
+    ".aimwright/goals/v0-2-1/plan.md",
+    ".aimwright/goals/v0-2-1/spec.md",
     "LICENSE",
     "NOTICE",
     "README.md",
+    "README.zh.md",
     "docs/research.md",
     *(f"evals/{name}" for name in EXPECTED_EVAL_FILES),
 }
@@ -78,12 +81,19 @@ CHINESE_DOCUMENTS = (
     ".aimwright/goals/first-release/spec.md",
     ".aimwright/goals/v0-2-0/plan.md",
     ".aimwright/goals/v0-2-0/spec.md",
-    "README.md",
+    ".aimwright/goals/v0-2-1/plan.md",
+    ".aimwright/goals/v0-2-1/spec.md",
+    "README.zh.md",
     "docs/research.md",
     "evals/README.md",
     "evals/RESULTS.md",
 )
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+RUNTIME_ENGLISH_FILES = tuple(
+    f"plugins/aimwright/{relative}"
+    for relative in sorted(EXPECTED_PLUGIN_FILES)
+    if relative.endswith((".json", ".md", ".yaml"))
+)
 
 
 class Validator:
@@ -214,7 +224,7 @@ class Validator:
             self.fail("plugin manifest version must be strict semver")
             return None
         if version not in {CANDIDATE_VERSION, RELEASE_VERSION}:
-            self.fail("plugin manifest version must be 0.0.0 or 0.2.0")
+            self.fail("plugin manifest version must be 0.0.0 or 0.2.1")
         if manifest.get("skills") != "./skills/":
             self.fail("plugin manifest skills must be ./skills/")
         for field in ("hooks", "mcpServers", "apps"):
@@ -327,8 +337,44 @@ class Validator:
                 f"the v0.1.0 baseline of {V010_EVIDENCE_SKILL_WORDS} words"
             )
 
+    def check_goal_handoff_contract(self) -> None:
+        skill = self.text("plugins/aimwright/skills/shape-goal/SKILL.md")
+        manifest = self.json_object("plugins/aimwright/.codex-plugin/plugin.json")
+        durable_path = "<relevant-repo-root>/.aimwright/goals/<goal-slug>/"
+
+        if skill is not None:
+            frontmatter = FRONTMATTER_RE.match(skill)
+            description = frontmatter.group("yaml") if frontmatter is not None else ""
+            if "Plan or Default" not in description:
+                self.fail("shape-goal: Plan and Default trigger must remain in frontmatter")
+            if durable_path not in skill:
+                self.fail(
+                    "shape-goal: parent skill must own the Aimwright "
+                    "durable-document path"
+                )
+
+        manifest_interface = (
+            manifest.get("interface") if isinstance(manifest, dict) else None
+        )
+        prompts = (
+            manifest_interface.get("defaultPrompt")
+            if isinstance(manifest_interface, dict)
+            else None
+        )
+        if (
+            not isinstance(prompts, list)
+            or not prompts
+            or "native Codex Goal" not in str(prompts[0])
+        ):
+            self.fail("plugin starter prompt must surface native Codex Goal judgment")
+
     def check_acknowledgements(self) -> None:
-        for relative in ("README.md", "NOTICE", "plugins/aimwright/NOTICE"):
+        for relative in (
+            "README.md",
+            "README.zh.md",
+            "NOTICE",
+            "plugins/aimwright/NOTICE",
+        ):
             content = self.text(relative)
             if content is None:
                 continue
@@ -341,6 +387,22 @@ class Validator:
             content = self.text(relative)
             if content is not None and len(CJK_RE.findall(content)) < 50:
                 self.fail(f"{relative}: user-facing documentation must remain Chinese")
+
+        readme = self.text("README.md")
+        if readme is not None:
+            if CJK_RE.search(readme) is not None:
+                self.fail("README.md: canonical documentation must remain English")
+            if "[Chinese](README.zh.md)" not in readme:
+                self.fail("README.md: missing link to README.zh.md")
+
+        readme_zh = self.text("README.zh.md")
+        if readme_zh is not None and "[English](README.md)" not in readme_zh:
+            self.fail("README.zh.md: missing link to README.md")
+
+        for relative in RUNTIME_ENGLISH_FILES:
+            content = self.text(relative)
+            if content is not None and CJK_RE.search(content) is not None:
+                self.fail(f"{relative}: runtime content must remain English")
 
     def check_promptfoo(self) -> None:
         package = self.json_object("evals/package.json")
@@ -371,7 +433,7 @@ class Validator:
             return
 
         providers = config.get("providers")
-        expected_labels = ["aimwright-v0.1.0", "aimwright-candidate"]
+        expected_labels = ["aimwright-v0.2.0", "aimwright-candidate"]
         if not isinstance(providers, list) or len(providers) != 2:
             self.fail("promptfooconfig: exactly two providers are required")
             return
@@ -428,25 +490,27 @@ class Validator:
             self.fail("promptfooconfig: evaluation options must fix one-at-a-time three-repeat runs")
 
         expected_routes = {
-            "E1": {
+            "G1": {
+                ("not-skill-used", "trace-failure"),
+                ("not-skill-used", "prove-outcome"),
+            },
+            "G2": {
+                ("not-skill-used", "trace-failure"),
+                ("not-skill-used", "prove-outcome"),
+            },
+            "G3": {
                 ("not-skill-used", "shape-goal"),
                 ("not-skill-used", "trace-failure"),
-            },
-            "E2": {
-                ("not-skill-used", "shape-goal"),
                 ("not-skill-used", "prove-outcome"),
             },
-            "E3": {
-                ("not-skill-used", "shape-goal"),
-                ("not-skill-used", "prove-outcome"),
-            },
-            "E4": {
-                ("not-skill-used", "shape-goal"),
+            "G4": {
+                ("contains", "<repo>/.aimwright/goals/desktop-sync/spec.md"),
+                ("contains", "<repo>/.aimwright/goals/desktop-sync/plan.md"),
                 ("not-skill-used", "trace-failure"),
                 ("not-skill-used", "prove-outcome"),
             },
         }
-        allowed_assertions = {"not-skill-used"}
+        allowed_assertions = {"contains", "not-skill-used"}
         cases: set[str] = set()
         base_cells = 0
         for test in tests:
@@ -482,9 +546,9 @@ class Validator:
                 self.fail(f"promptfooconfig: {case} route assertions drifted")
             request = test.get("vars", {}).get("request") if isinstance(test.get("vars"), dict) else None
             expected_invocation = {
-                "E1": "$prove-outcome",
-                "E2": "$trace-failure",
-                "E3": "$trace-failure",
+                "G1": "$shape-goal",
+                "G2": "$shape-goal",
+                "G4": "$shape-goal",
             }.get(case)
             if expected_invocation is not None and (
                 not isinstance(request, str) or expected_invocation not in request
@@ -494,55 +558,89 @@ class Validator:
                 )
 
         if cases != set(expected_routes):
-            self.fail("promptfooconfig: cases must be exactly E1 through E4")
+            self.fail("promptfooconfig: cases must be exactly G1 through G4")
         repeat = evaluate_options.get("repeat") if isinstance(evaluate_options, dict) else 0
         if base_cells * repeat != 24:
             self.fail("promptfooconfig: the fixed screen must contain exactly 24 outputs")
 
     def check_release_language(self, version: str | None) -> None:
         readme = self.text("README.md")
-        spec = self.text(".aimwright/goals/v0-2-0/spec.md")
+        readme_zh = self.text("README.zh.md")
+        spec = self.text(".aimwright/goals/v0-2-1/spec.md")
         results = self.text("evals/RESULTS.md")
-        if readme is not None:
-            normalized_readme = re.sub(r"\s+", " ", readme)
-            if "不构成普遍或统计意义上的优越性声明" not in re.sub(
-                r"\s+", " ", readme
+        install_ref_re = re.compile(
+            r"codex plugin marketplace add RokyZevon/aimwright --ref "
+            r"(v\d+\.\d+\.\d+)"
+        )
+
+        for relative, content, claim in (
+            (
+                "README.md",
+                readme,
+                "cannot prove that Aimwright generally improves GPT-5.6",
+            ),
+            (
+                "README.zh.md",
+                readme_zh,
+                "不能证明 Aimwright 普遍增强 GPT-5.6",
+            ),
+        ):
+            if content is None:
+                continue
+            if claim not in re.sub(r"\s+", " ", content):
+                self.fail(f"{relative}: basic-smoke claim boundary is missing")
+            expected_ref = "v0.2.0" if version == CANDIDATE_VERSION else "v0.2.1"
+            if install_ref_re.findall(content) != [expected_ref]:
+                self.fail(f"{relative}: install command must uniquely use --ref {expected_ref}")
+
+        if version == CANDIDATE_VERSION:
+            if readme is not None and (
+                "manifest remains at `0.0.0`" not in readme
+                or "unreleased" not in readme
             ):
-                self.fail("README.md: basic-smoke claim boundary is missing")
-            if version == CANDIDATE_VERSION and "未发布的 `0.0.0` 候选版本" not in readme:
                 self.fail("README.md: candidate status does not match manifest")
-            if version == CANDIDATE_VERSION and "--ref v0.1.0" not in readme:
-                self.fail("README.md: candidate must keep the stable v0.1.0 install ref")
-            if version == RELEASE_VERSION:
-                if "当前版本：`0.2.0`" not in readme:
-                    self.fail("README.md: release status does not match manifest")
-                if "--ref v0.2.0" not in readme:
-                    self.fail("README.md: release install command must use --ref v0.2.0")
-                if "当前稳定版本仍" in normalized_readme and "v0.1.0" in normalized_readme:
-                    self.fail("README.md: release must not describe v0.1.0 as current stable")
+            if readme_zh is not None and (
+                "清单暂时保持 `0.0.0`" not in readme_zh
+                or "未发布的 `v0.2.1`" not in readme_zh
+            ):
+                self.fail("README.zh.md: candidate status does not match manifest")
+
+        if version == RELEASE_VERSION:
+            if readme is not None and "Current release: `v0.2.1`." not in readme:
+                self.fail("README.md: release status does not match manifest")
+            if readme_zh is not None and "当前版本：`v0.2.1`。" not in readme_zh:
+                self.fail("README.zh.md: release status does not match manifest")
+
         if spec is not None:
             normalized = re.sub(r"\s+", " ", spec)
             for phrase in (
                 "共 24 个输出",
-                "不是统计研究",
-                "实际 `v0.2.0` tag",
+                "不扩展为统计实验",
+                "实际 tag",
             ):
                 if phrase not in normalized:
-                    self.fail(f"spec.md: missing v0.2.0 invariant {phrase!r}")
+                    self.fail(f"spec.md: missing v0.2.1 invariant {phrase!r}")
+
         if version == RELEASE_VERSION and results is not None:
-            normalized_results = re.sub(r"\s+", " ", results)
+            heading = "# Aimwright v0.2.1 补丁筛查结果"
+            start = results.find(heading)
+            end = results.find("\n# ", start + len(heading)) if start >= 0 else -1
+            release_results = (
+                results[start:] if start >= 0 and end < 0 else results[start:end]
+            )
+            normalized_results = re.sub(r"\s+", " ", release_results)
             for phrase in (
-                "# Aimwright v0.2.0 基础行为筛查结果",
+                heading,
                 "状态：通过",
                 "24/24",
                 "0 个 provider completion error",
                 "候选提交",
                 "skills tree",
-                "18 个正向正式 session",
+                "精确 SHA 安装：通过",
             ):
                 if phrase not in normalized_results:
                     self.fail(
-                        "evals/RESULTS.md: v0.2.0 release evidence is missing "
+                        "evals/RESULTS.md: v0.2.1 release evidence is missing "
                         f"{phrase!r}"
                     )
 
@@ -553,6 +651,7 @@ class Validator:
         version = self.check_manifest()
         self.check_marketplace()
         self.check_skills()
+        self.check_goal_handoff_contract()
         self.check_acknowledgements()
         self.check_chinese_documentation()
         self.check_promptfoo()

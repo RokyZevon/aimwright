@@ -1,4 +1,4 @@
 interface:
   display_name: "Shape Goal"
-  short_description: "Turn ambiguous work into a measurable outcome and adaptive plan"
-  default_prompt: "Use $shape-goal to refine this request into the right outcome, constraints, acceptance evidence, and a provisional route."
+  short_description: "Shape outcomes and protect complex completion"
+  default_prompt: "Use $shape-goal to shape this request and decide whether a native Codex Goal should protect completion."

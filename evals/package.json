@@ -2,7 +2,7 @@
   "name": "aimwright-evals",
   "version": "0.0.0",
   "private": true,
-  "description": "Targeted Promptfoo behavioral screen for the Aimwright v0.2.0 candidate.",
+  "description": "Focused Promptfoo behavioral screen for the Aimwright v0.2.1 patch.",
   "scripts": {
     "validate": "promptfoo validate -c promptfooconfig.yaml",
     "smoke": "promptfoo eval -c promptfooconfig.yaml --no-cache --no-share --no-write --max-concurrency 1"

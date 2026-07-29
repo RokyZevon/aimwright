@@ -129,6 +129,44 @@ class ValidatorMutationTests(unittest.TestCase):
 
         self.assert_mutation_rejected(mutate, "negative trigger boundary")
 
+    def test_shape_goal_default_trigger_is_required(self) -> None:
+        def mutate(root: Path) -> None:
+            path = root / "plugins/aimwright/skills/shape-goal/SKILL.md"
+            path.write_text(
+                path.read_text(encoding="utf-8").replace(
+                    "Plan or Default",
+                    "Plan",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+
+        self.assert_mutation_rejected(mutate, "Plan and Default trigger")
+
+    def test_aimwright_durable_path_is_required(self) -> None:
+        def mutate(root: Path) -> None:
+            path = root / "plugins/aimwright/skills/shape-goal/SKILL.md"
+            path.write_text(
+                path.read_text(encoding="utf-8").replace(
+                    ".aimwright/goals/",
+                    ".workflow/goals/",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+
+        self.assert_mutation_rejected(mutate, "durable-document path")
+
+    def test_runtime_content_must_remain_english(self) -> None:
+        def mutate(root: Path) -> None:
+            path = root / "plugins/aimwright/skills/shape-goal/SKILL.md"
+            path.write_text(
+                path.read_text(encoding="utf-8") + "\n必须执行固定流程。\n",
+                encoding="utf-8",
+            )
+
+        self.assert_mutation_rejected(mutate, "runtime content must remain English")
+
     def test_evidence_skills_must_stay_smaller_than_v010(self) -> None:
         def mutate(root: Path) -> None:
             path = root / "plugins/aimwright/skills/prove-outcome/SKILL.md"
@@ -161,9 +199,9 @@ class ValidatorMutationTests(unittest.TestCase):
             )
             path = root / "README.md"
             marker = (
-                "未发布的 `0.0.0` 候选版本"
+                "manifest remains at `0.0.0`"
                 if manifest["version"] == "0.0.0"
-                else "当前版本：`0.2.0`"
+                else "Current release: `v0.2.1`."
             )
             path.write_text(
                 path.read_text(encoding="utf-8").replace(marker, "状态不可用"),
@@ -172,23 +210,34 @@ class ValidatorMutationTests(unittest.TestCase):
 
         self.assert_mutation_rejected(mutate, "status does not match manifest")
 
-    def test_v010_results_cannot_promote_v020_release(self) -> None:
+    def test_historical_results_cannot_promote_v021_release(self) -> None:
         def mutate(root: Path) -> None:
             self.rewrite_json(
                 root / "plugins/aimwright/.codex-plugin/plugin.json",
-                lambda value: value.__setitem__("version", "0.2.0"),
+                lambda value: value.__setitem__("version", "0.2.1"),
             )
             readme = root / "README.md"
             readme.write_text(
                 readme.read_text(encoding="utf-8").replace(
-                    "未发布的 `0.0.0` 候选版本",
-                    "当前版本：`0.2.0`",
+                    "> Development status: the manifest remains at `0.0.0` while an unreleased\n"
+                    "> `v0.2.1` patch is validated. The latest published release is `v0.2.0`.",
+                    "> Current release: `v0.2.1`.",
                     1,
-                ),
+                ).replace("--ref v0.2.0", "--ref v0.2.1"),
+                encoding="utf-8",
+            )
+            readme_zh = root / "README.zh.md"
+            readme_zh.write_text(
+                readme_zh.read_text(encoding="utf-8").replace(
+                    "> 开发状态：插件清单暂时保持 `0.0.0`，未发布的 `v0.2.1` 补丁正在验收；当前最新\n"
+                    "> 稳定版本仍为 `v0.2.0`。",
+                    "> 当前版本：`v0.2.1`。",
+                    1,
+                ).replace("--ref v0.2.0", "--ref v0.2.1"),
                 encoding="utf-8",
             )
             results = root / "evals/RESULTS.md"
-            historical_heading = "# Aimwright v0.1.0 基础冒烟评测结果"
+            historical_heading = "# Aimwright v0.2.0 基础行为筛查结果"
             _, historical = results.read_text(encoding="utf-8").split(
                 historical_heading,
                 1,
@@ -200,24 +249,31 @@ class ValidatorMutationTests(unittest.TestCase):
 
         self.assert_mutation_rejected(
             mutate,
-            "v0.2.0 release evidence is missing",
+            "v0.2.1 release evidence is missing",
         )
 
-    def test_release_readme_must_install_v020(self) -> None:
+    def test_release_readme_must_install_v021(self) -> None:
         def mutate(root: Path) -> None:
             self.rewrite_json(
                 root / "plugins/aimwright/.codex-plugin/plugin.json",
-                lambda value: value.__setitem__("version", "0.2.0"),
+                lambda value: value.__setitem__("version", "0.2.1"),
             )
             readme = root / "README.md"
             readme.write_text(
                 readme.read_text(encoding="utf-8").replace(
-                    "未发布的 `0.0.0` 候选版本",
-                    "当前版本：`0.2.0`",
+                    "> Development status: the manifest remains at `0.0.0` while an unreleased\n"
+                    "> `v0.2.1` patch is validated. The latest published release is `v0.2.0`.",
+                    "> Current release: `v0.2.1`.",
                     1,
-                ).replace(
-                    "--ref v0.2.0",
-                    "--ref v0.1.0",
+                ),
+                encoding="utf-8",
+            )
+            readme_zh = root / "README.zh.md"
+            readme_zh.write_text(
+                readme_zh.read_text(encoding="utf-8").replace(
+                    "> 开发状态：插件清单暂时保持 `0.0.0`，未发布的 `v0.2.1` 补丁正在验收；当前最新\n"
+                    "> 稳定版本仍为 `v0.2.0`。",
+                    "> 当前版本：`v0.2.1`。",
                     1,
                 ),
                 encoding="utf-8",
@@ -225,13 +281,13 @@ class ValidatorMutationTests(unittest.TestCase):
 
         self.assert_mutation_rejected(
             mutate,
-            "release install command must use --ref v0.2.0",
+            "install command must uniquely use --ref v0.2.1",
         )
 
     def test_chinese_documentation_is_required(self) -> None:
         self.assert_mutation_rejected(
-            lambda root: (root / "docs/research.md").write_text(
-                "# Research basis\n\nEnglish-only documentation.\n",
+            lambda root: (root / "README.zh.md").write_text(
+                "# Aimwright\n\n[English](README.md)\n",
                 encoding="utf-8",
             ),
             "user-facing documentation must remain Chinese",
@@ -308,28 +364,28 @@ class ValidatorMutationTests(unittest.TestCase):
     def test_short_task_positive_route_is_rejected(self) -> None:
         def mutate(root: Path) -> None:
             def change(value: dict) -> None:
-                value["tests"][-1]["assert"][0] = {
+                value["tests"][2]["assert"][0] = {
                     "type": "skill-used",
                     "value": "shape-goal",
                 }
 
             self.rewrite_yaml(root / "evals/promptfooconfig.yaml", change)
 
-        self.assert_mutation_rejected(mutate, "E4 route assertions drifted")
+        self.assert_mutation_rejected(mutate, "G3 route assertions drifted")
 
     def test_positive_case_must_explicitly_invoke_skill(self) -> None:
         def mutate(root: Path) -> None:
             def change(value: dict) -> None:
-                request = value["tests"][0]["vars"]["request"]
-                value["tests"][0]["vars"]["request"] = request.replace(
-                    "$prove-outcome",
-                    "the acceptance skill",
+                request = value["tests"][1]["vars"]["request"]
+                value["tests"][1]["vars"]["request"] = request.replace(
+                    "$shape-goal",
+                    "the goal skill",
                     1,
                 )
 
             self.rewrite_yaml(root / "evals/promptfooconfig.yaml", change)
 
-        self.assert_mutation_rejected(mutate, "must explicitly invoke $prove-outcome")
+        self.assert_mutation_rejected(mutate, "must explicitly invoke $shape-goal")
 
     def test_eval_model_pin_is_required(self) -> None:
         def mutate(root: Path) -> None:
