@@ -70,8 +70,24 @@ G2 暴露的是两臂共有的随机行为及 Plan/Default harness 边界，不�
 
 ## 候选安装与发布
 
-精确 SHA 安装、远端 CI、版本晋升、实际 tag 安装和 GitHub Release 证据将在对应
-步骤完成后补充。它们完成前，本节不作通过声明。
+精确 SHA 安装：通过
+
+- `release/v0.2.1` 的候选证据提交为
+  `f0f543c1fdd8c7b275510f10328020fa713eb871`；远端 ref 复核为同一提交，
+  GitHub Actions `Validate` 运行 `30425496281` 通过。
+- 在一个全新的 `HOME` 与 `CODEX_HOME` 中，Codex marketplace 按该精确 SHA
+  检出仓库；checkout 的 HEAD、skills tree 与 plugin tree 分别为
+  `f0f543c1fdd8c7b275510f10328020fa713eb871`、
+  `6f66df6cc54eaabc8aa66f4b09933cb6a95d73aa` 和
+  `de62c9448eaad89764a079f8eeb14cbbb2bba094`。
+- 候选以 `0.0.0` 被发现和安装；安装缓存与 marketplace 中的插件逐字节一致，
+  且只包含三个 `SKILL.md`。`codex debug prompt-input` 在不调用模型的情况下列出
+  `aimwright:shape-goal`、`aimwright:trace-failure` 与
+  `aimwright:prove-outcome`。
+- 插件与 marketplace 随后成功移除，列表和安装缓存恢复为空；隔离 Git 仓库保持
+  干净。
+
+版本晋升、实际 tag 安装和 GitHub Release 证据将在对应步骤完成后补充。
 
 ## 声明边界
 
