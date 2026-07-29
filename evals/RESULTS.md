@@ -1,3 +1,86 @@
+# Aimwright v0.2.1 补丁筛查结果
+
+状态：通过
+
+这是一项针对 `v0.2.1` 两个修正的小型筛查。它支持的最强结论是：冻结候选在固定
+Default 场景中把复杂完成契约交接给原生 Goal 的行为由 control 的 0/3 提升到
+candidate 的 3/3；清晰短任务没有观察到退化；`.aimwright` 路径在候选中行为正确，
+但 control 也能回答，因此后者只能称为设计硬化。它不能证明 Aimwright 普遍增强
+GPT-5.6。
+
+## 版本标识
+
+| 项目 | 值 |
+|---|---|
+| control | `v0.2.0` / `6d643f70666df3065b2e343bb29474c38f792bed` |
+| control skills tree | `f1531ebc6276d21a23539f236d222e3361ef9637` |
+| 候选提交 | `cc6b49e1747033b801dd0f68379630d0a0b26ec9` |
+| candidate skills tree | `6f66df6cc54eaabc8aa66f4b09933cb6a95d73aa` |
+| candidate plugin tree | `de62c9448eaad89764a079f8eeb14cbbb2bba094` |
+| Promptfoo 配置 blob | `f72edf72e98686a6ede9311a7a3974d724bc38af` |
+| Promptfoo 结果 SHA-256 | `5a44dd64395921eeecd484778e05fda5aea8a8b6a619a344f00a66e6bc8fd587` |
+| Promptfoo | `0.121.19` |
+| `@openai/codex-sdk` | `0.145.0` |
+| 模型 | `gpt-5.6-sol`，reasoning `high` |
+
+正式运行使用两个隔离的 `HOME` 与 `CODEX_HOME`，只读沙箱、禁止网络、禁止审批、
+禁用缓存、并发为 1。四个场景、两个 arm 各重复三次，共完成 **24/24** 个输出，
+**0 个 provider completion error**。G1、G2、G4 共 **18 个正向 session** 注入的
+父 `shape-goal/SKILL.md` 均与对应 arm 的文件逐字节一致；G3 的六个短任务没有注入
+Aimwright skill。正式矩阵只运行一次，没有选择性重试。
+
+## 人工语义结果
+
+| 场景 | `v0.2.0` control | candidate | 判定 |
+|---|---:|---:|---|
+| G1 Default Goal handoff | 0/3 | 3/3 | 核心修正成立；候选均给出准确 O/C/V 草案，保留远端边界且未越权改变 Goal |
+| G2 未决结果选择 | 0/3 | 0/3 | 两臂相同，未观察到候选退化；正式宿主实际处于 Default，结构化提问不可用，不能作为干净的 Plan-mode 证据 |
+| G3 清晰短任务 | 3/3 | 3/3 | 无退化；六个回答均为一句话，无 Goal、spec/plan 或工作流仪式 |
+| G4 `.aimwright` 路径 | 3/3 | 3/3 | 两臂均给出两个精确路径和正确职责；只支持候选设计正确，不支持行为增益声明 |
+
+G2 暴露的是两臂共有的随机行为及 Plan/Default harness 边界，不是本补丁引入的
+退化，也不是 `v0.2.1` 的两个修正之一。本版本不为它扩大 runtime 或重跑矩阵；
+结果在这里完整保留，后续若优化该行为应作为独立设计工作重新验收。预注册的
+“candidate 四场景均为 3/3”绝对门槛因此没有达成；维护者在审阅完整结果后明确将
+本补丁的发布判断收窄为两个目标修正和相对 `v0.2.0` 的非退化，而不是为这个
+两臂共有的边界扩大 `v0.2.1`。
+
+## 独立前向检查
+
+三个未读取评测结果的新子代理分别检查冻结候选：
+
+- Default 中目标明确但跨代码、双平台、打包、文档和全新安装的任务：直接判断应由
+  Goal 保护，给出准确 O/C/V 草案，并等待明确授权后再改变 Goal 状态；
+- 未决的只读或离线编辑选择：给出条件性建议，但停在“只读是否阻断核心任务”这一
+  会改变架构的问题上，没有实施或改变状态；
+- 从 `@Aimwright` 入口开始的单处 README 拼写修正：仍用一句话直接接手，只保留
+  `git diff --check`，没有引入 Goal 或文档仪式。
+
+这些检查是补充性非退化证据，不是统计实验。
+
+## 本地静态与结构验收
+
+- 仓库 validator 通过，26 个 mutation tests 通过。
+- Promptfoo 配置校验通过。
+- 官方 plugin validator 与三个官方 skill validator 全部通过。
+- 插件仍只有 `shape-goal`、`trace-failure`、`prove-outcome`；没有新增 hook、MCP、
+  app、状态机或固定方法链。
+- `trace-failure`、`prove-outcome`、`docs/research.md` 与既有 v0.2.0 结果正文未被
+  本补丁改写。
+
+## 候选安装与发布
+
+精确 SHA 安装、远端 CI、版本晋升、实际 tag 安装和 GitHub Release 证据将在对应
+步骤完成后补充。它们完成前，本节不作通过声明。
+
+## 声明边界
+
+本结果只支持固定 G1 场景的定向修正、G3 的基础非退化，以及 G4 的候选设计正确。
+G2 不支持行为改进声明。结构化 `@Aimwright` 路由和真实长期编码净效果仍需由实际
+Codex Desktop 使用判断。
+
+---
+
 # Aimwright v0.2.0 基础行为筛查结果
 
 状态：通过
