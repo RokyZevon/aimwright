@@ -87,7 +87,25 @@ G2 暴露的是两臂共有的随机行为及 Plan/Default harness 边界，不�
 - 插件与 marketplace 随后成功移除，列表和安装缓存恢复为空；隔离 Git 仓库保持
   干净。
 
-版本晋升、实际 tag 安装和 GitHub Release 证据将在对应步骤完成后补充。
+实际 tag 安装：通过
+
+- 晋升提交 `d7d00d2657202be4e97c3edf440f2147a2534710` 将清单版本改为
+  `0.2.1`；已验收的 skills tree 仍为
+  `6f66df6cc54eaabc8aa66f4b09933cb6a95d73aa`，发布 plugin tree 为
+  `f8d146a56ad224e251598849c9d9dcab653534bc`。
+- 创建 tag 时，`main` 与 `release/v0.2.1` 均 fast-forward 到晋升提交；本节所在
+  的后续提交只补写发布证据，不改变插件载荷。release 晋升、main 和 tag 的
+  GitHub Actions `Validate` 运行分别为 `30425885459`、`30425941503`、
+  `30426002512`，全部通过。
+- 附注 tag `v0.2.1` 的 tag object 为
+  `c25b917fa152b05c7633f2f09ae4d93865fca493`，peeled commit 为晋升提交。
+- 在另一个全新 `HOME` 与 `CODEX_HOME` 中按实际 `v0.2.1` ref 添加 marketplace；
+  checkout 保留附注 tag，HEAD、skills tree 和 plugin tree 均与发布状态一致。
+  Aimwright `0.2.1` 成功安装，模型可见输入恰好列出三个 Aimwright skill，安装
+  缓存与 tag 插件逐字节一致；卸载后列表和缓存为空，隔离 Git 仓库保持干净。
+- [GitHub Release `Aimwright v0.2.1`](https://github.com/RokyZevon/aimwright/releases/tag/v0.2.1)
+  已发布，非 draft、非 prerelease，并由 latest API 返回；Release 指向同一 tag，
+  正文包含两个补丁、安装命令、声明边界和对 Superpowers 的致谢。
 
 ## 声明边界
 
